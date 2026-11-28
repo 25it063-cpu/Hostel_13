@@ -60,6 +60,11 @@ export type { MoveResult } from "./movement.js";
 export { applyRoomTransition } from "./transition.js";
 export type { TransitionResult } from "./transition.js";
 
+// Real implementations from Task 5
+export { EventBus } from "./events.js";
+export type { EventListener } from "./events.js";
+export { mapKeyToAction } from "./input.js";
+
 /** Create an EngineWorld instance from a validated level.
  *  Implemented in Task 6 (engine.ts). */
 export function createEngineWorld(level: Level): EngineWorld {

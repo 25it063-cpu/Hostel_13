@@ -32,11 +32,14 @@ Implement Stage 1 of the Wraith Engine TypeScript package (`packages/wraith-engi
   - `_Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 4.1, 4.2, 4.3, 4.4, 5.1, 5.4, 5.5_`
   - use less credits 
 
-- [ ] 5. Implement the event bus and input surface with tests
+- [x] 5. Implement the event bus and input surface with tests
   - Implement `packages/wraith-engine/src/events.ts`: `EventBus` with subscribe/unsubscribe; emits `WraithEvent` values (`move_completed`, `move_blocked`, `room_changed` with `firstVisit`, `state_changed`); no DOM dependency.
   - Implement `packages/wraith-engine/src/input.ts`: pure key-to-action mapping for W, A, S, D and arrow keys; unrecognised input is a no-op.
   - Write unit tests: event emission for completed move, blocked move and room change; key-to-action mapping; unknown input produces no state change.
   - `_Requirements: 4.5, 6.1, 6.2, 6.3, 6.4_`
+  - Keep it concise. Unit tests only for events and input, no extra property tests.
+
+
 
 - [ ] 6. Wire the engine together with tests
   - Implement `packages/wraith-engine/src/engine.ts`: `createEngineWorld(level)` gates on validator errors then wires state, movement, transition, events and input into the `EngineWorld` interface: `dispatch(action)`, read-only `state`, `on(listener)`, `save()`, `restore(saved)`, `restart()`. `restore` throws `StateError` when `currentRoomId` does not exist. `restart` rebuilds state from the originally loaded level.
