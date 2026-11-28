@@ -81,6 +81,18 @@
         "chatSessionId": "sess_cd610038-4e19-4b4a-b6d3-e7270535ad82",
         "timestamp": 1795875992916
       }
+    ],
+    "8. Minimal canvas app in apps/hostel-13": [
+      {
+        "executionId": "4961eb77-b972-48fc-90f6-62634b8a8034",
+        "chatSessionId": "sess_3a09cab5-d0d3-4477-8a88-9456ad13a52e",
+        "timestamp": 1795876733771
+      },
+      {
+        "executionId": "4961eb77-b972-48fc-90f6-62634b8a8034",
+        "chatSessionId": "sess_3a09cab5-d0d3-4477-8a88-9456ad13a52e",
+        "timestamp": 1795876838798
+      }
     ]
   }
 }

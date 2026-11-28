@@ -65,3 +65,7 @@ export { mapKeyToAction } from "./input.js";
 
 // Real implementation from Task 6
 export { createEngineWorld } from "./engine.js";
+
+// Demo level fixture — plain JSON, safe to import directly (resolveJsonModule)
+import demoLevelJson from "./fixtures/demo-level.json";
+export { demoLevelJson };

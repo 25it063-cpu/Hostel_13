@@ -60,3 +60,5 @@ Record manual and automated test results for each stage.
 - Game logic must remain independent of rendering.
 - Hostel 13 content must remain separate from Wraith Engine.
 - Escape the Exam must reuse the engine without changing its core.
+
+Task 7 skipped to save credits. Missing: engine-level walkthrough test and exports test. Run it after hackathon credits arrive.

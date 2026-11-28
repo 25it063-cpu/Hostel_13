@@ -54,11 +54,13 @@ Implement Stage 1 of the Wraith Engine TypeScript package (`packages/wraith-engi
   - Write integration tests: demo level loads with zero validation errors; scripted walkthrough crosses every unlocked exit in both directions, arriving at the correct entry point; the player can walk in every room; engine state stays serialisable throughout; public API exports match the design.
   - `_Requirements: 7.1, 7.2, 7.3, 5.1_`
 
-- [ ] 8. Minimal canvas app in apps/hostel-13
-  - Add a canvas renderer to `apps/hostel-13/src/main.ts` that draws the current room on a `<canvas>`: grid tiles, walls (solid fill), objects (icons or labels), the player (distinct colour), and a neon glow effect — all drawn in code, no image files.
-  - Add a keyboard handler that maps WASD and arrow keys to `InputAction` values and calls `engine.dispatch`; the handler is owned by the app, not the engine, per Requirement 6.1.
-  - Add a simple render loop that redraws the canvas on every `WraithEvent` emitted by the engine.
-  - Load `demo-level.json` from the engine fixtures package at startup.
+- [x] 8. Minimal canvas app in apps/hostel-13
+  - Task 7 is intentionally skipped. `demo-level.json` already exists in `packages/wraith-engine/src/fixtures/`. Use it as it is.
+  - Keep it minimal and concise to use as few credits as possible. Write no new tests, no README, no extra files beyond a renderer and `main.ts`, and do not start the dev server or verify in a browser.
+  - Add a canvas renderer in `apps/hostel-13/src/` that draws the current room on a `<canvas>`: grid tiles, walls (solid fill), objects (simple coloured shapes), the player (distinct colour), and a simple neon glow. All drawn in code, no image files.
+  - In `apps/hostel-13/src/main.ts`, add a keyboard handler that maps WASD and arrow keys to `InputAction` values (use `mapKeyToAction` from the engine) and calls `engine.dispatch`. The handler is owned by the app, not the engine.
+  - Redraw the canvas on every `WraithEvent` and once at startup.
+  - Import the engine through its workspace package name and load `demo-level.json` through the package, not a relative path.
   - `_Requirements: 6.1, 6.2, 6.4_`
 
 - [ ] 9. Final checkpoint
