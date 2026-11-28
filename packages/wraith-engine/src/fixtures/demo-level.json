@@ -1,0 +1,130 @@
+{
+  "startRoom": "lobby",
+  "startPosition": { "col": 2, "row": 2 },
+  "introLines": ["Welcome to the demo level.", "Explore the three rooms."],
+  "winTextLines": ["You escaped!"],
+  "hudObjectives": [{ "text": "Find the exit" }],
+  "rooms": [
+    {
+      "id": "lobby",
+      "width": 7,
+      "height": 7,
+      "walls": [
+        { "col": 0, "row": 0 }, { "col": 1, "row": 0 }, { "col": 2, "row": 0 },
+        { "col": 3, "row": 0 }, { "col": 4, "row": 0 }, { "col": 5, "row": 0 },
+        { "col": 6, "row": 0 },
+        { "col": 0, "row": 6 }, { "col": 1, "row": 6 }, { "col": 2, "row": 6 },
+        { "col": 3, "row": 6 }, { "col": 4, "row": 6 }, { "col": 5, "row": 6 },
+        { "col": 6, "row": 6 },
+        { "col": 0, "row": 1 }, { "col": 0, "row": 2 }, { "col": 0, "row": 3 },
+        { "col": 0, "row": 4 }, { "col": 0, "row": 5 },
+        { "col": 6, "row": 1 }, { "col": 6, "row": 2 }, { "col": 6, "row": 3 },
+        { "col": 6, "row": 4 }, { "col": 6, "row": 5 }
+      ],
+      "entryPoints": [
+        { "name": "from_east_wing", "position": { "col": 5, "row": 3 } },
+        { "name": "from_north_room", "position": { "col": 3, "row": 1 } }
+      ],
+      "objects": [
+        {
+          "id": "lobby_note",
+          "type": "note",
+          "position": { "col": 1, "row": 3 },
+          "variants": [{ "text": "The lobby. Two exits lead elsewhere." }]
+        },
+        {
+          "id": "door_to_east",
+          "type": "door",
+          "position": { "col": 5, "row": 2 },
+          "targetRoom": "east_wing",
+          "targetEntryPoint": "from_lobby"
+        },
+        {
+          "id": "door_to_north",
+          "type": "door",
+          "position": { "col": 3, "row": 5 },
+          "targetRoom": "north_room",
+          "targetEntryPoint": "from_lobby_north"
+        }
+      ],
+      "entryText": [{ "text": "You are in the lobby." }]
+    },
+    {
+      "id": "east_wing",
+      "width": 7,
+      "height": 7,
+      "walls": [
+        { "col": 0, "row": 0 }, { "col": 1, "row": 0 }, { "col": 2, "row": 0 },
+        { "col": 3, "row": 0 }, { "col": 4, "row": 0 }, { "col": 5, "row": 0 },
+        { "col": 6, "row": 0 },
+        { "col": 0, "row": 6 }, { "col": 1, "row": 6 }, { "col": 2, "row": 6 },
+        { "col": 3, "row": 6 }, { "col": 4, "row": 6 }, { "col": 5, "row": 6 },
+        { "col": 6, "row": 6 },
+        { "col": 0, "row": 1 }, { "col": 0, "row": 2 }, { "col": 0, "row": 3 },
+        { "col": 0, "row": 4 }, { "col": 0, "row": 5 },
+        { "col": 6, "row": 1 }, { "col": 6, "row": 2 }, { "col": 6, "row": 3 },
+        { "col": 6, "row": 4 }, { "col": 6, "row": 5 }
+      ],
+      "entryPoints": [
+        { "name": "from_lobby", "position": { "col": 1, "row": 3 } }
+      ],
+      "objects": [
+        {
+          "id": "east_note",
+          "type": "note",
+          "position": { "col": 3, "row": 3 },
+          "variants": [{ "text": "East wing. Head back west to the lobby." }]
+        },
+        {
+          "id": "door_east_to_lobby",
+          "type": "door",
+          "position": { "col": 1, "row": 2 },
+          "targetRoom": "lobby",
+          "targetEntryPoint": "from_east_wing"
+        }
+      ],
+      "entryText": [{ "text": "You enter the east wing." }]
+    },
+    {
+      "id": "north_room",
+      "width": 7,
+      "height": 7,
+      "walls": [
+        { "col": 0, "row": 0 }, { "col": 1, "row": 0 }, { "col": 2, "row": 0 },
+        { "col": 3, "row": 0 }, { "col": 4, "row": 0 }, { "col": 5, "row": 0 },
+        { "col": 6, "row": 0 },
+        { "col": 0, "row": 6 }, { "col": 1, "row": 6 }, { "col": 2, "row": 6 },
+        { "col": 3, "row": 6 }, { "col": 4, "row": 6 }, { "col": 5, "row": 6 },
+        { "col": 6, "row": 6 },
+        { "col": 0, "row": 1 }, { "col": 0, "row": 2 }, { "col": 0, "row": 3 },
+        { "col": 0, "row": 4 }, { "col": 0, "row": 5 },
+        { "col": 6, "row": 1 }, { "col": 6, "row": 2 }, { "col": 6, "row": 3 },
+        { "col": 6, "row": 4 }, { "col": 6, "row": 5 }
+      ],
+      "entryPoints": [
+        { "name": "from_lobby_north", "position": { "col": 3, "row": 5 } }
+      ],
+      "objects": [
+        {
+          "id": "north_note",
+          "type": "note",
+          "position": { "col": 3, "row": 3 },
+          "variants": [{ "text": "North room. The way back is locked." }]
+        },
+        {
+          "id": "door_north_to_lobby",
+          "type": "door",
+          "position": { "col": 3, "row": 4 },
+          "targetRoom": "lobby",
+          "targetEntryPoint": "from_north_room",
+          "lock": {
+            "type": "item",
+            "requiredItemId": "lobby_key",
+            "lockedMessage": "This door is locked. You need the lobby key."
+          }
+        }
+      ],
+      "entryText": [{ "text": "You enter the north room." }]
+    }
+  ]
+}

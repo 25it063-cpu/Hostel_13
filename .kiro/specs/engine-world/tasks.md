@@ -23,13 +23,14 @@ Implement Stage 1 of the Wraith Engine TypeScript package (`packages/wraith-engi
   - Write property tests — **Property 2**: every out-of-bounds or colliding placement is reported (Requirements 2.1–2.4, 2.6). **Property 12**: unreachable rooms are reported by name (Requirement 2.5).
   - `_Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6_`
 
-- [ ] 4. Implement game state, movement and room transitions with tests
+- [x] 4. Implement game state, movement and room transitions with tests
   - Implement `packages/wraith-engine/src/state.ts`: `createInitialState(level)` builds starting `GameState`; `RoomState` entries created lazily; state exposed as `Readonly<GameState>`.
   - Implement `packages/wraith-engine/src/movement.ts`: `applyMove` checks grid bounds, walls and door solidity (a door is solid only when it has a lock not in `unlockedObjectIds`; no lock means walkable); blocked moves update facing but keep position and do not increment `moveCounter`; completed moves increment counter by exactly one; at most one tile per dispatch; stepping on an unlocked exit hands off to `RoomTransition`.
   - Implement `packages/wraith-engine/src/transition.ts`: `applyRoomTransition` resolves the exit's target room and named entry point, atomically sets current room, places player on the entry point, records visited state.
   - Write unit tests: blocked moves keep position and update facing; counter increments only on completed moves; locked exit keeps the player in the room; hub-room doors arrive at the correct entry point; per-room changes persist across revisits.
   - Write property tests — **Property 4**: movement keeps the player on a walkable tile (Requirements 3.1, 3.2, 3.4, 3.5). **Property 5**: facing always matches last pressed direction (Requirement 3.3). **Property 6**: move counter equals completed moves (Requirement 3.6). **Property 7**: at most one tile per dispatch (Requirement 3.7). **Property 10**: transition places player at the named entry point (Requirements 4.1, 4.2, 4.4). **Property 11**: per-room changes persist across revisits (Requirement 4.3).
   - `_Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 4.1, 4.2, 4.3, 4.4, 5.1, 5.4, 5.5_`
+  - use less credits 
 
 - [ ] 5. Implement the event bus and input surface with tests
   - Implement `packages/wraith-engine/src/events.ts`: `EventBus` with subscribe/unsubscribe; emits `WraithEvent` values (`move_completed`, `move_blocked`, `room_changed` with `firstVisit`, `state_changed`); no DOM dependency.

@@ -53,6 +53,13 @@ export { loadLevel } from "./loader.js";
 // Real implementation from Task 3
 export { validateLevel } from "./validator.js";
 
+// Real implementations from Task 4
+export { createInitialState, ensureRoomState } from "./state.js";
+export { applyMove } from "./movement.js";
+export type { MoveResult } from "./movement.js";
+export { applyRoomTransition } from "./transition.js";
+export type { TransitionResult } from "./transition.js";
+
 /** Create an EngineWorld instance from a validated level.
  *  Implemented in Task 6 (engine.ts). */
 export function createEngineWorld(level: Level): EngineWorld {
