@@ -38,9 +38,9 @@ export function mapKeyToAction(key: string): InputAction | undefined {
     case "I":
       return { type: "open_inventory" };
 
-    case "r":
-    case "R":
-      return { type: "restart" };
+    // Note: restart is intentionally NOT mapped to any key here.
+    // It is available via engine.restart() and the { type: "restart" } action,
+    // and will be exposed through the Esc menu and win screen by the app layer.
 
     default:
       return undefined;

@@ -41,9 +41,10 @@ Implement Stage 1 of the Wraith Engine TypeScript package (`packages/wraith-engi
 
 
 
-- [ ] 6. Wire the engine together with tests
+- [x] 6. Wire the engine together with tests
   - Implement `packages/wraith-engine/src/engine.ts`: `createEngineWorld(level)` gates on validator errors then wires state, movement, transition, events and input into the `EngineWorld` interface: `dispatch(action)`, read-only `state`, `on(listener)`, `save()`, `restore(saved)`, `restart()`. `restore` throws `StateError` when `currentRoomId` does not exist. `restart` rebuilds state from the originally loaded level.
   - Update `index.ts` to re-export the full public API.
+  - In `input.ts`, remove the R key to restart mapping. Restart stays available only through `engine.restart()` and the `restart` action; the app will expose it through the Esc menu and win screen later. Update the input unit test to match.
   - Write unit tests: save/restore preserves all state fields; restart returns to initial state after arbitrary sequences; restore with unknown room throws.
   - Write property tests — **Property 8**: state serialisation round-trip (Requirement 5.2). **Property 9**: restart returns to initial state (Requirement 5.3).
   - `_Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 6.3, 6.4_`

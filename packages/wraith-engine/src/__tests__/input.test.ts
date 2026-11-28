@@ -67,9 +67,9 @@ describe("mapKeyToAction — other action keys", () => {
     expect(mapKeyToAction("I")).toEqual({ type: "open_inventory" });
   });
 
-  it("maps R to restart", () => {
-    expect(mapKeyToAction("r")).toEqual({ type: "restart" });
-    expect(mapKeyToAction("R")).toEqual({ type: "restart" });
+  it("does NOT map R/r to restart (restart is exposed via engine API and app menu only)", () => {
+    expect(mapKeyToAction("r")).toBeUndefined();
+    expect(mapKeyToAction("R")).toBeUndefined();
   });
 });
 
@@ -84,6 +84,9 @@ describe("mapKeyToAction — unknown keys", () => {
     expect(mapKeyToAction("Q")).toBeUndefined();
     expect(mapKeyToAction(" ")).toBeUndefined();
     expect(mapKeyToAction("")).toBeUndefined();
+    // R is not mapped — restart is app-menu only
+    expect(mapKeyToAction("r")).toBeUndefined();
+    expect(mapKeyToAction("R")).toBeUndefined();
   });
 
   it("returns undefined for keys that look like but are not movement keys", () => {

@@ -42,10 +42,8 @@ export type {
 export { LoadError, StateError } from "./types.js";
 
 // ---------------------------------------------------------------------------
-// API stubs — replaced by real implementations in later tasks
+// API — real implementations
 // ---------------------------------------------------------------------------
-import type { Level, ValidationFinding, EngineWorld } from "./types.js";
-import { LoadError } from "./types.js";
 
 // Real implementation from Task 2
 export { loadLevel } from "./loader.js";
@@ -65,9 +63,5 @@ export { EventBus } from "./events.js";
 export type { EventListener } from "./events.js";
 export { mapKeyToAction } from "./input.js";
 
-/** Create an EngineWorld instance from a validated level.
- *  Implemented in Task 6 (engine.ts). */
-export function createEngineWorld(level: Level): EngineWorld {
-  void level;
-  throw new Error("not implemented");
-}
+// Real implementation from Task 6
+export { createEngineWorld } from "./engine.js";
