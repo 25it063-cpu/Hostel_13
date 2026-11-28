@@ -47,14 +47,8 @@ export { LoadError, StateError } from "./types.js";
 import type { Level, ValidationFinding, EngineWorld } from "./types.js";
 import { LoadError } from "./types.js";
 
-/** Parse a level JSON string and return a validated Level object.
- *  Throws LoadError for any schema violation.
- *  Implemented in Task 2 (loader.ts). */
-export function loadLevel(json: string, fileName?: string): Level {
-  void json;
-  void fileName;
-  throw new Error("not implemented");
-}
+// Real implementation from Task 2
+export { loadLevel } from "./loader.js";
 
 /** Run all structural checks on a parsed level.  Returns every finding.
  *  Implemented in Task 3 (validator.ts). */

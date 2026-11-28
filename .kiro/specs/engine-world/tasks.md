@@ -11,7 +11,7 @@ Implement Stage 1 of the Wraith Engine TypeScript package (`packages/wraith-engi
   - Create `packages/wraith-engine/src/index.ts` stubs re-exporting every public type and the three API functions (`createEngineWorld`, `loadLevel`, `validateLevel`) that later tasks will implement.
   - `_Requirements: 1.5, 1.8_`
 
-- [ ] 2. Implement the Level_Loader with tests
+- [x] 2. Implement the Level_Loader with tests
   - Implement `packages/wraith-engine/src/loader.ts`: `loadLevel(json, fileName?)` parses JSON into a typed `Level` or throws a `LoadError` naming the file and the specific problem. Reject: invalid/empty JSON; missing, empty or mistyped required fields; unknown object types; duplicate object ids; unresolvable exit target room or entry point; not exactly one start room and start position. Accept and preserve all optional later-stage fields without acting on them.
   - Write unit tests: valid file parses; each invalid shape rejects with a named error; file with optional fields loads and preserves them.
   - Write property tests — **Property 1**: invalid levels are always rejected with a named error (Requirements 1.2, 1.3, 1.4, 1.6, 1.7). **Property 3**: valid levels round-trip through the loader (Requirements 1.1, 1.8).
