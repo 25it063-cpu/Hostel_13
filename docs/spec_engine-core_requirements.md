@@ -1,0 +1,124 @@
+# Requirements Document: Engine Core (overview)
+
+World requirements (level loading, validation, movement, rooms, state, keyboard input) are now defined in `.kiro/specs/engine-world/requirements.md`, and that spec is the authority for them. This file is the overview and the source for the engine-puzzles and engine-story specs. If it ever disagrees with a spec under `.kiro/specs/`, the spec wins. Do not refer to requirements across specs by number. Refer to them by name.
+
+## Introduction
+Wraith Engine is a lean TypeScript skeleton for walkable, data-driven escape-room games. Together the specs cover loading levels, moving around, interacting, collecting items, opening locks, and choosing text from game progress. Rendering polish, theming and the two apps come in later specs.
+
+Terms (defined in engine-world):
+- A **level** is one JSON file that holds all rooms plus level-wide fields (intro lines, win text lines, HUD objective variants).
+- A **room** has a grid, walls, objects, exits and named entry points.
+- An **exit** is a door that connects to another room. It names a target room and a target **entry point**.
+- A **solid object** blocks movement. Every object is solid except an unlocked door (an exit, or a door that opens an alcove inside the same room).
+
+Design rule: **flags only choose which text is shown. They never gate a lock.** Progress depends only on items, codes and answers, so story text can never cause a softlock.
+
+## Spec map
+| Spec | Covers |
+|---|---|
+| engine-world | Level format and loading, structural validation, movement and collision, room transitions, serialisable state, keyboard input, demo level |
+| engine-puzzles | Requirements 3, 4, 5 and 8: interaction, inventory, locks, keyboard puzzle interfaces |
+| engine-story | Requirements 7, 10 and 11, plus the solvability and word-limit validation (criteria 1.4 and 1.5) |
+
+## Requirements
+
+### Requirement 1: Level loading and validation
+Implemented in engine-world, except criteria 1.4 and 1.5, which are implemented in engine-story:
+
+4. WHEN a level is validated THEN the system SHALL check, with a reachability search over all rooms, that the win exit can be reached from the start. In the search, an item is available once its object is reachable, and a code or answer is available once the notes, terminals or ghosts it declares as its sources have been reached. The check SHALL accept any order of optional rooms. Every code and question lock SHALL declare these answer sources in its data.
+5. WHEN a level is validated THEN the system SHALL warn if any dialogue line has 20 or more words, or any note or terminal text has 40 or more words.
+
+### Requirement 2: Player movement and collision
+Implemented in engine-world.
+
+### Requirement 3: Interaction with objects
+**User Story:** As a player, I want to interact with things I find, so that I can solve puzzles.
+
+#### Acceptance Criteria
+1. WHEN the player presses E and faces an interactable object on the adjacent tile THEN the system SHALL trigger that object's interaction.
+2. WHEN nothing interactable is in front of the player THEN the system SHALL do nothing.
+3. WHEN an interaction produces text THEN the system SHALL show it in the dialog box and announce it in the live region.
+4. The system SHALL support these object types: item, door, terminal, note and ghost.
+5. WHEN the player reads a note or terminal THEN the system SHALL show its text and leave it in place, so it can be read again at any time.
+6. WHEN a ghost speaks a multi-line conversation THEN the system SHALL show the lines in order, advancing one line per press of E.
+7. The system SHALL allow the same ghost character to appear in several rooms, each with its own dialogue.
+8. Ghosts SHALL be stationary. They never move, chase, block the player or cause harm.
+
+### Requirement 4: Inventory
+**User Story:** As a player, I want to carry items, so that I can use them on locks later.
+
+#### Acceptance Criteria
+1. WHEN the player interacts with an item THEN the system SHALL add it to the inventory and remove it from the room.
+2. WHEN the player opens inventory (I) THEN the system SHALL list all carried items with names and short descriptions.
+3. The system SHALL never allow the same item to exist twice (once in a room and once in inventory, or twice in inventory).
+4. The system SHALL never allow the inventory count to go below zero.
+5. The inventory contents SHALL be part of the Game_State, and SHALL be saved, restored and reset on restart with it.
+
+### Requirement 5: Locks and unlocking
+**User Story:** As a game author, I want different kinds of locks, so that puzzles stay varied and the same engine fits different games.
+
+#### Acceptance Criteria
+1. WHEN a lock requires an item and the player interacts with it while carrying that item THEN the system SHALL unlock it. The item SHALL be kept unless the level data says it is consumed.
+2. WHEN a lock requires a numeric code and the player enters the right code THEN the system SHALL unlock it. The code may have any number of digits.
+3. WHEN a lock requires a multiple-choice question (four options, exactly one correct) and the player picks the right answer THEN the system SHALL unlock it.
+4. WHEN the player gives a wrong code or answer THEN the system SHALL keep the lock closed, show a wrong-answer message from the level data (with an optional speaker name), and for questions show the hint. The player SHALL be able to retry without limit.
+5. WHEN the player interacts with a locked door (an exit or an alcove door) without meeting its requirement THEN the system SHALL show the lock's locked message from the level data (with an optional speaker name).
+6. The system SHALL never relock something that has been unlocked.
+7. The system SHALL allow a door to reveal an alcove inside the same room (for example a vault or cabinet) with objects behind it. WHEN such a door is unlocked THEN it SHALL stop being solid, so the player can walk into the alcove.
+8. Every lock state SHALL be part of the Game_State, and SHALL be saved, restored and reset on restart with it.
+
+### Requirement 6: Room transitions
+Implemented in engine-world.
+
+### Requirement 7: Win condition and progress
+**User Story:** As a player, I want a clear goal and a satisfying end, so that I know I have finished.
+
+#### Acceptance Criteria
+1. WHEN the player steps through an exit marked as the win exit THEN the system SHALL show the win screen with the win text lines from the level file, moves taken and time spent.
+2. WHEN the player chooses restart, from the pause menu (Esc) or the win screen, THEN the system SHALL rebuild all state from the original level data, including flags, inventory, lock states, visited rooms and the move counter.
+3. The system SHALL keep the whole game state in one serialisable object.
+
+### Requirement 8: Keyboard-only play and narration
+**User Story:** As a player who uses a keyboard or screen reader, I want to play without a mouse, so that the game is accessible.
+
+#### Acceptance Criteria
+1. The system SHALL allow every action (move, interact, inventory, pause menu, enter codes, answer questions) using the keyboard alone.
+2. WHEN a game event happens (pickup, unlock, room change, wrong answer) THEN the system SHALL announce it in an `aria-live` region.
+3. WHEN `prefers-reduced-motion` is set THEN the system SHALL disable glitch, shake and particle effects.
+
+### Requirement 9: Theming through tokens
+**User Story:** As an app builder, I want to change the look using a theme file, so that two different apps can share one engine.
+
+#### Acceptance Criteria
+1. WHEN an app provides a `theme.json` THEN the system SHALL apply its colours as CSS variables to the game and UI.
+2. WHEN a theme value is missing THEN the system SHALL fall back to the default cyber-haunt value.
+3. The system SHALL contain no app-specific content (rooms, story text or app theme values) inside the engine package, apart from the default theme.
+
+### Requirement 10: Flags and conditional text
+**User Story:** As a game author, I want text to change as the player progresses, so that notes, terminals and ghosts can tell a story without new engine code.
+
+#### Acceptance Criteria
+1. WHEN an interaction, or a text variant that is being shown, defines flags to set THEN the system SHALL add those flags to the game state, and they SHALL persist until restart.
+2. WHEN a note, terminal, ghost, door message or HUD objective defines text variants THEN the system SHALL check them from top to bottom and use the first whose conditions all hold.
+3. The system SHALL support these conditions: a flag is set, a flag is not set, an item is carried, a lock is unlocked.
+4. WHEN no variant matches THEN the system SHALL use the final default variant. Every list of variants SHALL end with a default.
+5. WHEN a note or terminal changes text because of a flag THEN the system SHALL show the new text the next time it is read, with no other change to the object.
+6. The system SHALL never use a flag, or any text variant, to decide whether a lock opens.
+7. WHEN a level is validated THEN the system SHALL report any flag that is read but never set, and any list of variants without a default.
+
+### Requirement 11: Intro, entry text and HUD objective
+**User Story:** As a player, I want a clear start and a visible goal, so that I always know what to do next.
+
+#### Acceptance Criteria
+1. WHEN a new game starts THEN the system SHALL show the intro lines from the level file in the dialog box.
+2. WHEN the player enters a room for the first time and the room defines entry text THEN the system SHALL show it once, using the visited-room record from engine-world.
+3. The system SHALL show the current objective in the HUD at all times, chosen with the text-variant rules in Requirement 10.
+
+## Properties to test with property-based testing
+- Any sequence of random moves keeps the player on a walkable tile inside the grid, never on an object.
+- Removing or blocking the source of any required item, code or answer makes the validator reject the level.
+- Picking up and using items never makes the inventory negative or creates duplicate items.
+- Unlocked locks stay unlocked after any sequence of actions.
+- Saving state to JSON and loading it back gives the same state.
+- Setting or clearing any combination of flags never changes whether a lock can be opened.
+- Every list of text variants returns some text for any combination of flags, items and unlocked locks.
