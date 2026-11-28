@@ -50,12 +50,8 @@ import { LoadError } from "./types.js";
 // Real implementation from Task 2
 export { loadLevel } from "./loader.js";
 
-/** Run all structural checks on a parsed level.  Returns every finding.
- *  Implemented in Task 3 (validator.ts). */
-export function validateLevel(level: Level): ValidationFinding[] {
-  void level;
-  throw new Error("not implemented");
-}
+// Real implementation from Task 3
+export { validateLevel } from "./validator.js";
 
 /** Create an EngineWorld instance from a validated level.
  *  Implemented in Task 6 (engine.ts). */

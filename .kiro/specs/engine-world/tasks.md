@@ -17,7 +17,7 @@ Implement Stage 1 of the Wraith Engine TypeScript package (`packages/wraith-engi
   - Write property tests — **Property 1**: invalid levels are always rejected with a named error (Requirements 1.2, 1.3, 1.4, 1.6, 1.7). **Property 3**: valid levels round-trip through the loader (Requirements 1.1, 1.8).
   - `_Requirements: 1.1, 1.2, 1.3, 1.4, 1.6, 1.7, 1.8_`
 
-- [ ] 3. Implement the structural Validator with tests
+- [x] 3. Implement the structural Validator with tests
   - Implement `packages/wraith-engine/src/validator.ts`: `validateLevel(level)` returns `ValidationFinding[]` after running every check without early exit. Checks: start position walkable; every object inside its room grid; exits and entry points inside grid and not on a wall; no two objects on the same tile; no object on the start position or any entry point; entry points not on exit tiles; entry point names unique per room; every room reachable from start (locked exits treated as passable). Include warning-level checks (dialogue ≥ 20 words, note/terminal text ≥ 40 words).
   - Write unit tests: each check fires when violated; unreachable rooms are named; a locked exit produces no false unreachable finding; all findings reported, not just the first.
   - Write property tests — **Property 2**: every out-of-bounds or colliding placement is reported (Requirements 2.1–2.4, 2.6). **Property 12**: unreachable rooms are reported by name (Requirement 2.5).
