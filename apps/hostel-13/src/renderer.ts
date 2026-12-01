@@ -97,8 +97,36 @@ export function drawRoom(
       ctx.lineTo(x - CELL / 3, y + CELL / 4);
       ctx.closePath();
       ctx.fill();
+    } else if (obj.type === "terminal") {
+      // Green monitor: filled rect with a darker "screen" inset
+      ctx.shadowColor = "#00ff66";
+      ctx.shadowBlur = 12;
+      ctx.fillStyle = "#00ff66";
+      ctx.fillRect(
+        obj.position.col * CELL + 10,
+        obj.position.row * CELL + 10,
+        CELL - 20,
+        CELL - 20
+      );
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = "#05230f";
+      ctx.fillRect(
+        obj.position.col * CELL + 18,
+        obj.position.row * CELL + 18,
+        CELL - 36,
+        CELL - 36
+      );
+      ctx.fillStyle = "#7dffb0";
+      for (let l = 0; l < 3; l++) {
+        ctx.fillRect(
+          obj.position.col * CELL + 22,
+          obj.position.row * CELL + 22 + l * 8,
+          (CELL - 44) * (l === 2 ? 0.6 : 1),
+          3
+        );
+      }
     } else {
-      // Generic white circle for terminals and unknowns
+      // Generic white circle for unknowns
       ctx.shadowColor = "#ffffff";
       ctx.shadowBlur = 8;
       ctx.fillStyle = "#ffffff";

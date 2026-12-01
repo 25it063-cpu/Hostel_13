@@ -33,11 +33,12 @@ Implement Stage 2 of the Wraith Engine: object interaction, inventory, three loc
   - `_Requirements: 3.3, 3.4, 3.5, 3.6, 3.7, 3.8_`
   - Use less No of credits lesser than 2
 
-- [ ] 5. App dialog, inventory overlay, aria-live, shapes and level loading
+- [x] 5. App dialog, inventory overlay, aria-live, shapes and level loading
   - In `apps/hostel-13/src/renderer.ts` and `main.ts`: add a dialog box with optional speaker name; an inventory overlay (I to open, keyboard-accessible, lists names and descriptions) that emits `inventory_opened` behaviour through the app state; an aria-live region announcing `item_picked_up`, `lock_result`, `door_unlocked`, `alcove_opened` and dialog text; movement keys are ignored while any overlay (dialog, inventory) is open; advancing dialog at the last line closes the box. No mouse-only interactions anywhere.
   - Shape drawing in `renderer.ts` for ghosts, items and terminals so the new object types are visible in-game.
   - Switch `main.ts` to load `apps/hostel-13/src/levels/hostel-13.json` instead of the demo level fixture. Do NOT edit the level JSON in this task.
   - `_Requirements: 3.1, 3.3, 4.2, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7_`
+  - Use less No of credits lesser than 2
 
 - [ ] 6. App keypad and quiz with keyboard helper tests
   - In `apps/hostel-13/src/renderer.ts` and `main.ts`: a numeric keypad accepting digits and Enter (rejects non-digits) that dispatches `submit_code`; a four-option multiple-choice quiz with arrow-key or 1–4 selection, Enter to submit, and a visually identifiable selected option, dispatching `submit_answer`; movement keys are ignored while the keypad or quiz is open; quiz selection clamps to 0..3.
