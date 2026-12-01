@@ -69,3 +69,22 @@ export { createEngineWorld } from "./engine.js";
 // Demo level fixture — plain JSON, safe to import directly (resolveJsonModule)
 import demoLevelJson from "./fixtures/demo-level.json";
 export { demoLevelJson };
+
+// engine-puzzles stage — interaction and inventory
+export {
+  getFacingTarget,
+  interact,
+  createSession,
+} from "./interaction.js";
+export type {
+  InteractionSession,
+  InteractionOutcome,
+  InteractionResult,
+} from "./interaction.js";
+export {
+  pickup,
+  hasItem,
+  removeItem,
+  listInventory,
+} from "./inventory.js";
+export type { InventoryEntry } from "./inventory.js";

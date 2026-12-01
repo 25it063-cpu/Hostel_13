@@ -6,7 +6,7 @@ Implement Stage 2 of the Wraith Engine: object interaction, inventory, three loc
 
 ## Tasks
 
-- [ ] 1. Interaction and inventory with tests
+- [x] 1. Interaction and inventory with tests
   - Implement `packages/wraith-engine/src/interaction.ts`: `getFacingTarget(level, state)` returns the object on the adjacent tile in `player.facing` (or null); `interact(level, state, session)` dispatches by object type; no target → no event, no state change (Requirement 3.2).
   - Implement `packages/wraith-engine/src/inventory.ts`: `pickup(state, roomId, itemId)` adds the id to `state.inventory` and to `roomStates[roomId].removedObjectIds` (exactly once, no duplicates, count never negative); `hasItem`; `removeItem` (only for consumed locks); `listInventory(level, state)` deriving names and short descriptions.
   - Unit tests: item picked up and removed from room (Requirement 4.1); inventory list derivation (Requirement 4.2); same item never in room and inventory (Requirement 4.3); re-interacting with a picked-up item is a no-op.
