@@ -1,5 +1,10 @@
 {
-  "pbtResults": {},
+  "pbtResults": {
+    "3. Events, input actions, dialog session, state integration and property tests": {
+      "status": "passed",
+      "lastRunTimestamp": 1796132268060
+    }
+  },
   "executionHistory": {
     "1. Interaction and inventory with tests": [
       {
@@ -11,6 +16,30 @@
         "executionId": "603c9b40-63eb-4404-b170-2a40d068b5e8",
         "chatSessionId": "sess_f542ce11-ec09-4451-86e0-fbdedb5c45ab",
         "timestamp": 1796131442115
+      }
+    ],
+    "2. Locks with tests": [
+      {
+        "executionId": "21125c8d-dd56-4c26-8312-2f7b9d0739b4",
+        "chatSessionId": "sess_2c518a79-e15d-4ac9-8374-8666bb1014ba",
+        "timestamp": 1796131555683
+      },
+      {
+        "executionId": "21125c8d-dd56-4c26-8312-2f7b9d0739b4",
+        "chatSessionId": "sess_2c518a79-e15d-4ac9-8374-8666bb1014ba",
+        "timestamp": 1796131763493
+      }
+    ],
+    "3. Events, input actions, dialog session, state integration and property tests": [
+      {
+        "executionId": "28a5fb7c-232a-4b1d-87ae-f05de1aac985",
+        "chatSessionId": "sess_415519f3-9d24-45a6-9aa6-b1c0b10caf10",
+        "timestamp": 1796131818523
+      },
+      {
+        "executionId": "28a5fb7c-232a-4b1d-87ae-f05de1aac985",
+        "chatSessionId": "sess_415519f3-9d24-45a6-9aa6-b1c0b10caf10",
+        "timestamp": 1796132328636
       }
     ]
   }

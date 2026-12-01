@@ -21,7 +21,12 @@ export type InputAction =
   | { type: "move"; direction: Direction }
   | { type: "interact" }
   | { type: "open_inventory" }
-  | { type: "restart" };
+  | { type: "restart" }
+  // engine-puzzles (Stage 2) — additive members:
+  | { type: "submit_code"; objectId: string; code: string }
+  | { type: "submit_answer"; objectId: string; index: 0 | 1 | 2 | 3 }
+  /** Alias for `interact` — advancing a multi-line dialogue uses E. */
+  | { type: "advance_dialog" };
 
 // ---------------------------------------------------------------------------
 // Engine events
@@ -33,7 +38,17 @@ export type WraithEvent =
   | { type: "move_completed"; from: Tile; to: Tile }
   | { type: "move_blocked"; attempted: Tile; facing: Direction }
   | { type: "room_changed"; roomId: string; entryPoint: string; firstVisit: boolean }
-  | { type: "state_changed" };
+  | { type: "state_changed" }
+  // engine-puzzles (Stage 2) — additive members:
+  | { type: "dialog_text"; objectId: string; speaker?: string; text: string; lineIndex?: number; lineCount?: number }
+  | { type: "dialog_advanced"; objectId: string; lineIndex: number }
+  | { type: "inventory_opened" }
+  | { type: "item_picked_up"; itemId: string; name: string }
+  | { type: "item_consumed"; itemId: string }
+  | { type: "lock_prompt"; objectId: string; kind: "code" | "question"; prompt?: string; message?: string; speaker?: string; options?: [string, string, string, string] }
+  | { type: "lock_result"; objectId: string; unlocked: boolean; message: string; speaker?: string; hint?: string }
+  | { type: "door_unlocked"; objectId: string }
+  | { type: "alcove_opened"; objectId: string };
 
 // ---------------------------------------------------------------------------
 // Locks  (optional — activated by engine-puzzles spec)

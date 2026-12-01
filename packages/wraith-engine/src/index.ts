@@ -88,3 +88,13 @@ export {
   listInventory,
 } from "./inventory.js";
 export type { InventoryEntry } from "./inventory.js";
+
+// engine-puzzles stage — locks
+export {
+  isUnlocked,
+  unlock,
+  checkItemLock,
+  tryCode,
+  tryAnswer,
+} from "./locks.js";
+export type { LockCheckResult } from "./locks.js";

@@ -47,6 +47,11 @@ export type InteractionSession = {
     objectId: string;
     lineIndex: number;
   };
+  /** The locked door (keypad or quiz) the player is currently answering. */
+  activeLock?: {
+    objectId: string;
+    kind: "code" | "question";
+  };
 }
 
 /** A freshly reset session. */
