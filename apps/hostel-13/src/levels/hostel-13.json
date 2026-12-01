@@ -1,0 +1,969 @@
+{
+  "startRoom": "lobby",
+  "startPosition": {
+    "col": 4,
+    "row": 4
+  },
+  "introLines": [
+    "02:47 AM. You check into Hostel 13 because it costs Rs 299 a night. That should have been a clue.",
+    "The front door locks behind you. The Wi-Fi is named FreeWiFi_NotAGhost. It is a ghost.",
+    "Find a way out. Preferably before check-out. Or breakfast."
+  ],
+  "winTextLines": [
+    "You step onto the roof. Dawn is breaking. Your phone buzzes: five bars.",
+    "Byte waves goodbye. Somehow the router stays on. Somehow the ghost stays too.",
+    "Hostel 13 will not be reviewed kindly. Check-out: complete."
+  ],
+  "hudObjectives": [
+    {
+      "conditions": [
+        {
+          "lock": "door_final",
+          "unlocked": true
+        }
+      ],
+      "text": "Go through the Final Door to the rooftop."
+    },
+    {
+      "conditions": [
+        {
+          "lock": "door_vault",
+          "unlocked": true
+        }
+      ],
+      "text": "Read the vault note, then answer the Final Door."
+    },
+    {
+      "conditions": [
+        {
+          "lock": "door_cabinet",
+          "unlocked": true
+        }
+      ],
+      "text": "Read the log. Enter the code at the Memory Vault in the Server Closet."
+    },
+    {
+      "conditions": [
+        {
+          "item": "key_cabinet",
+          "carried": true
+        }
+      ],
+      "text": "Open the Parts Cabinet in the Common Room."
+    },
+    {
+      "conditions": [
+        {
+          "flag": "byte_met",
+          "set": true
+        }
+      ],
+      "text": "Find a key in the Common Room."
+    },
+    {
+      "text": "Talk to Byte, the ghost in the lobby."
+    }
+  ],
+  "rooms": [
+    {
+      "id": "lobby",
+      "width": 9,
+      "height": 7,
+      "walls": [
+        {
+          "col": 0,
+          "row": 0
+        },
+        {
+          "col": 0,
+          "row": 6
+        },
+        {
+          "col": 1,
+          "row": 0
+        },
+        {
+          "col": 1,
+          "row": 6
+        },
+        {
+          "col": 2,
+          "row": 0
+        },
+        {
+          "col": 2,
+          "row": 6
+        },
+        {
+          "col": 3,
+          "row": 0
+        },
+        {
+          "col": 3,
+          "row": 6
+        },
+        {
+          "col": 4,
+          "row": 0
+        },
+        {
+          "col": 4,
+          "row": 6
+        },
+        {
+          "col": 5,
+          "row": 0
+        },
+        {
+          "col": 5,
+          "row": 6
+        },
+        {
+          "col": 6,
+          "row": 0
+        },
+        {
+          "col": 6,
+          "row": 6
+        },
+        {
+          "col": 7,
+          "row": 0
+        },
+        {
+          "col": 7,
+          "row": 6
+        },
+        {
+          "col": 8,
+          "row": 0
+        },
+        {
+          "col": 8,
+          "row": 6
+        },
+        {
+          "col": 0,
+          "row": 1
+        },
+        {
+          "col": 8,
+          "row": 1
+        },
+        {
+          "col": 0,
+          "row": 2
+        },
+        {
+          "col": 8,
+          "row": 2
+        },
+        {
+          "col": 0,
+          "row": 3
+        },
+        {
+          "col": 8,
+          "row": 3
+        },
+        {
+          "col": 0,
+          "row": 4
+        },
+        {
+          "col": 8,
+          "row": 4
+        },
+        {
+          "col": 0,
+          "row": 5
+        },
+        {
+          "col": 8,
+          "row": 5
+        }
+      ],
+      "objects": [
+        {
+          "id": "byte_lobby",
+          "type": "ghost",
+          "position": {
+            "col": 2,
+            "row": 2
+          },
+          "characterId": "byte",
+          "variants": [
+            {
+              "conditions": [
+                {
+                  "flag": "byte_met",
+                  "set": false
+                }
+              ],
+              "text": [
+                "Hello! I am Byte, the hostel ghost. Also the Wi-Fi. Mostly the Wi-Fi.",
+                "Do not panic. Panicking only makes the lights flicker faster.",
+                "Start in the Common Room. Something shiny is lying on the floor."
+              ],
+              "setFlags": [
+                "byte_met"
+              ]
+            },
+            {
+              "conditions": [
+                {
+                  "lock": "door_vault",
+                  "unlocked": true
+                }
+              ],
+              "text": [
+                "That note is the answer, friend.",
+                "Now face the Final Door. You may retry forever. I could not."
+              ]
+            },
+            {
+              "conditions": [
+                {
+                  "lock": "door_cabinet",
+                  "unlocked": true
+                }
+              ],
+              "text": [
+                "That log has the vault code.",
+                "The vault is in the Server Closet. Hurry. My ghost battery is at 3 percent."
+              ]
+            },
+            {
+              "conditions": [
+                {
+                  "item": "key_cabinet",
+                  "carried": true
+                }
+              ],
+              "text": [
+                "You found the key! The Parts Cabinet is in the Common Room.",
+                "It is the one with the suspicious little door."
+              ]
+            },
+            {
+              "text": [
+                "Still here? Try the Common Room. I would help, but I have no hands.",
+                "Or pockets. Or decent upload speed, honestly."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "note_board",
+          "type": "note",
+          "position": {
+            "col": 6,
+            "row": 1
+          },
+          "variants": [
+            {
+              "text": "NOTICE: Check-out is at 11 AM. Check-in is forever. Please do not feed the router."
+            }
+          ]
+        },
+        {
+          "id": "door_to_common",
+          "type": "door",
+          "position": {
+            "col": 7,
+            "row": 3
+          },
+          "targetRoom": "common_room",
+          "targetEntryPoint": "from_lobby"
+        },
+        {
+          "id": "door_to_server",
+          "type": "door",
+          "position": {
+            "col": 1,
+            "row": 3
+          },
+          "targetRoom": "server_closet",
+          "targetEntryPoint": "from_lobby"
+        },
+        {
+          "id": "door_final",
+          "type": "door",
+          "position": {
+            "col": 4,
+            "row": 1
+          },
+          "targetRoom": "rooftop",
+          "targetEntryPoint": "from_lobby",
+          "lock": {
+            "type": "question",
+            "prompt": "What error did Byte's screen show at the very end?",
+            "options": [
+              "200 OK",
+              "404 Not Found",
+              "500 Server Error",
+              "418 I'm a teapot"
+            ],
+            "correctIndex": 1,
+            "hint": "Byte died at 99 percent loading. The vault note remembers.",
+            "lockedMessage": "The Final Door asks one question. It does not accept bribes.",
+            "lockedSpeaker": "Final Door",
+            "wrongMessage": "Wrong. The door sighs loudly. Try again. No limits.",
+            "wrongSpeaker": "Final Door",
+            "answerSourceIds": [
+              "note_vault"
+            ]
+          }
+        }
+      ],
+      "entryPoints": [
+        {
+          "name": "from_common",
+          "position": {
+            "col": 6,
+            "row": 3
+          }
+        },
+        {
+          "name": "from_server",
+          "position": {
+            "col": 2,
+            "row": 3
+          }
+        },
+        {
+          "name": "from_rooftop",
+          "position": {
+            "col": 4,
+            "row": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "common_room",
+      "width": 9,
+      "height": 7,
+      "walls": [
+        {
+          "col": 0,
+          "row": 0
+        },
+        {
+          "col": 0,
+          "row": 6
+        },
+        {
+          "col": 1,
+          "row": 0
+        },
+        {
+          "col": 1,
+          "row": 6
+        },
+        {
+          "col": 2,
+          "row": 0
+        },
+        {
+          "col": 2,
+          "row": 6
+        },
+        {
+          "col": 3,
+          "row": 0
+        },
+        {
+          "col": 3,
+          "row": 6
+        },
+        {
+          "col": 4,
+          "row": 0
+        },
+        {
+          "col": 4,
+          "row": 6
+        },
+        {
+          "col": 5,
+          "row": 0
+        },
+        {
+          "col": 5,
+          "row": 6
+        },
+        {
+          "col": 6,
+          "row": 0
+        },
+        {
+          "col": 6,
+          "row": 6
+        },
+        {
+          "col": 7,
+          "row": 0
+        },
+        {
+          "col": 7,
+          "row": 6
+        },
+        {
+          "col": 8,
+          "row": 0
+        },
+        {
+          "col": 8,
+          "row": 6
+        },
+        {
+          "col": 0,
+          "row": 1
+        },
+        {
+          "col": 8,
+          "row": 1
+        },
+        {
+          "col": 0,
+          "row": 2
+        },
+        {
+          "col": 8,
+          "row": 2
+        },
+        {
+          "col": 0,
+          "row": 3
+        },
+        {
+          "col": 8,
+          "row": 3
+        },
+        {
+          "col": 0,
+          "row": 4
+        },
+        {
+          "col": 8,
+          "row": 4
+        },
+        {
+          "col": 0,
+          "row": 5
+        },
+        {
+          "col": 8,
+          "row": 5
+        },
+        {
+          "col": 4,
+          "row": 1
+        },
+        {
+          "col": 6,
+          "row": 1
+        }
+      ],
+      "objects": [
+        {
+          "id": "door_back_lobby",
+          "type": "door",
+          "position": {
+            "col": 1,
+            "row": 3
+          },
+          "targetRoom": "lobby",
+          "targetEntryPoint": "from_common"
+        },
+        {
+          "id": "key_cabinet",
+          "type": "item",
+          "position": {
+            "col": 7,
+            "row": 5
+          },
+          "name": "Cabinet Key",
+          "description": "A small brass key. Smells faintly of instant noodles."
+        },
+        {
+          "id": "note_roommates",
+          "type": "note",
+          "position": {
+            "col": 3,
+            "row": 5
+          },
+          "variants": [
+            {
+              "text": "Roommate agreement: Dishes by Sunday. Ghosts must knock. Whoever dropped the cabinet key on the floor: pick it up. We can see you."
+            }
+          ]
+        },
+        {
+          "id": "terminal_fridge",
+          "type": "terminal",
+          "position": {
+            "col": 7,
+            "row": 2
+          },
+          "variants": [
+            {
+              "conditions": [
+                {
+                  "flag": "read_log",
+                  "set": true
+                }
+              ],
+              "text": "SMART FRIDGE: I saw you reading that log. I will not tell. Pickles stay silent."
+            },
+            {
+              "text": "SMART FRIDGE v0.9. Contents: 1 pickle, 3 regrets, 0 milk. Please eat something."
+            }
+          ]
+        },
+        {
+          "id": "door_cabinet",
+          "type": "door",
+          "position": {
+            "col": 5,
+            "row": 2
+          },
+          "lock": {
+            "type": "item",
+            "requiredItemId": "key_cabinet",
+            "consumed": false,
+            "lockedMessage": "The Parts Cabinet is locked. A tiny brass keyhole stares at you.",
+            "lockedSpeaker": "Cabinet"
+          }
+        },
+        {
+          "id": "note_maint_log",
+          "type": "note",
+          "position": {
+            "col": 5,
+            "row": 1
+          },
+          "variants": [
+            {
+              "text": "MAINTENANCE LOG: Vault code is 0613. Yes, the Warden's birthday. No, he was not subtle.",
+              "setFlags": [
+                "read_log"
+              ]
+            }
+          ]
+        }
+      ],
+      "entryPoints": [
+        {
+          "name": "from_lobby",
+          "position": {
+            "col": 2,
+            "row": 3
+          }
+        }
+      ],
+      "entryText": [
+        {
+          "text": "The common room smells like instant noodles and regret."
+        }
+      ]
+    },
+    {
+      "id": "server_closet",
+      "width": 9,
+      "height": 7,
+      "walls": [
+        {
+          "col": 0,
+          "row": 0
+        },
+        {
+          "col": 0,
+          "row": 6
+        },
+        {
+          "col": 1,
+          "row": 0
+        },
+        {
+          "col": 1,
+          "row": 6
+        },
+        {
+          "col": 2,
+          "row": 0
+        },
+        {
+          "col": 2,
+          "row": 6
+        },
+        {
+          "col": 3,
+          "row": 0
+        },
+        {
+          "col": 3,
+          "row": 6
+        },
+        {
+          "col": 4,
+          "row": 0
+        },
+        {
+          "col": 4,
+          "row": 6
+        },
+        {
+          "col": 5,
+          "row": 0
+        },
+        {
+          "col": 5,
+          "row": 6
+        },
+        {
+          "col": 6,
+          "row": 0
+        },
+        {
+          "col": 6,
+          "row": 6
+        },
+        {
+          "col": 7,
+          "row": 0
+        },
+        {
+          "col": 7,
+          "row": 6
+        },
+        {
+          "col": 8,
+          "row": 0
+        },
+        {
+          "col": 8,
+          "row": 6
+        },
+        {
+          "col": 0,
+          "row": 1
+        },
+        {
+          "col": 8,
+          "row": 1
+        },
+        {
+          "col": 0,
+          "row": 2
+        },
+        {
+          "col": 8,
+          "row": 2
+        },
+        {
+          "col": 0,
+          "row": 3
+        },
+        {
+          "col": 8,
+          "row": 3
+        },
+        {
+          "col": 0,
+          "row": 4
+        },
+        {
+          "col": 8,
+          "row": 4
+        },
+        {
+          "col": 0,
+          "row": 5
+        },
+        {
+          "col": 8,
+          "row": 5
+        },
+        {
+          "col": 4,
+          "row": 1
+        },
+        {
+          "col": 6,
+          "row": 1
+        }
+      ],
+      "objects": [
+        {
+          "id": "door_back_lobby2",
+          "type": "door",
+          "position": {
+            "col": 7,
+            "row": 3
+          },
+          "targetRoom": "lobby",
+          "targetEntryPoint": "from_server"
+        },
+        {
+          "id": "terminal_router",
+          "type": "terminal",
+          "position": {
+            "col": 2,
+            "row": 2
+          },
+          "variants": [
+            {
+              "conditions": [
+                {
+                  "lock": "door_vault",
+                  "unlocked": true
+                }
+              ],
+              "text": "ROUTER: Vault open. Read the note inside, then go back to the lobby. The stairs are decorative."
+            },
+            {
+              "text": "ROUTER: Wi-Fi status: haunted. The vault here needs a 4-digit code. Try the Common Room."
+            }
+          ]
+        },
+        {
+          "id": "note_cable",
+          "type": "note",
+          "position": {
+            "col": 2,
+            "row": 5
+          },
+          "variants": [
+            {
+              "text": "DO NOT UNPLUG. The last person who did became a ghost. He is very chatty now."
+            }
+          ]
+        },
+        {
+          "id": "door_vault",
+          "type": "door",
+          "position": {
+            "col": 5,
+            "row": 2
+          },
+          "lock": {
+            "type": "code",
+            "correctCode": "0613",
+            "lockedMessage": "A keypad blinks. Four digits needed. It looks smug.",
+            "lockedSpeaker": "Vault",
+            "wrongMessage": "ACCESS DENIED. The keypad rolls its eyes.",
+            "wrongSpeaker": "Vault",
+            "answerSourceIds": [
+              "note_maint_log"
+            ]
+          }
+        },
+        {
+          "id": "note_vault",
+          "type": "note",
+          "position": {
+            "col": 5,
+            "row": 1
+          },
+          "variants": [
+            {
+              "text": "Byte's last screen: loading bar at 99 percent. Then: Error 404, Not Found. Byte never recovered. Neither did the bar."
+            }
+          ]
+        }
+      ],
+      "entryPoints": [
+        {
+          "name": "from_lobby",
+          "position": {
+            "col": 6,
+            "row": 3
+          }
+        }
+      ],
+      "entryText": [
+        {
+          "text": "Cables everywhere. A tiny green light blinks like it knows something."
+        }
+      ]
+    },
+    {
+      "id": "rooftop",
+      "width": 9,
+      "height": 7,
+      "walls": [
+        {
+          "col": 0,
+          "row": 0
+        },
+        {
+          "col": 0,
+          "row": 6
+        },
+        {
+          "col": 1,
+          "row": 0
+        },
+        {
+          "col": 1,
+          "row": 6
+        },
+        {
+          "col": 2,
+          "row": 0
+        },
+        {
+          "col": 2,
+          "row": 6
+        },
+        {
+          "col": 3,
+          "row": 0
+        },
+        {
+          "col": 3,
+          "row": 6
+        },
+        {
+          "col": 4,
+          "row": 0
+        },
+        {
+          "col": 4,
+          "row": 6
+        },
+        {
+          "col": 5,
+          "row": 0
+        },
+        {
+          "col": 5,
+          "row": 6
+        },
+        {
+          "col": 6,
+          "row": 0
+        },
+        {
+          "col": 6,
+          "row": 6
+        },
+        {
+          "col": 7,
+          "row": 0
+        },
+        {
+          "col": 7,
+          "row": 6
+        },
+        {
+          "col": 8,
+          "row": 0
+        },
+        {
+          "col": 8,
+          "row": 6
+        },
+        {
+          "col": 0,
+          "row": 1
+        },
+        {
+          "col": 8,
+          "row": 1
+        },
+        {
+          "col": 0,
+          "row": 2
+        },
+        {
+          "col": 8,
+          "row": 2
+        },
+        {
+          "col": 0,
+          "row": 3
+        },
+        {
+          "col": 8,
+          "row": 3
+        },
+        {
+          "col": 0,
+          "row": 4
+        },
+        {
+          "col": 8,
+          "row": 4
+        },
+        {
+          "col": 0,
+          "row": 5
+        },
+        {
+          "col": 8,
+          "row": 5
+        }
+      ],
+      "objects": [
+        {
+          "id": "byte_roof",
+          "type": "ghost",
+          "position": {
+            "col": 2,
+            "row": 3
+          },
+          "characterId": "byte",
+          "variants": [
+            {
+              "text": [
+                "You made it! The sky! The wind! The terrible signal!",
+                "Step through the Sky Door. I will stay. I get four bars up here."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "note_stars",
+          "type": "note",
+          "position": {
+            "col": 6,
+            "row": 3
+          },
+          "variants": [
+            {
+              "text": "Carved into the railing: Rate this hostel 1 star. No, 0. Wait, 1 for the view."
+            }
+          ]
+        },
+        {
+          "id": "door_sky",
+          "type": "door",
+          "position": {
+            "col": 4,
+            "row": 1
+          },
+          "targetRoom": "lobby",
+          "targetEntryPoint": "from_rooftop",
+          "winExit": true
+        }
+      ],
+      "entryPoints": [
+        {
+          "name": "from_lobby",
+          "position": {
+            "col": 4,
+            "row": 5
+          }
+        }
+      ],
+      "entryText": [
+        {
+          "text": "Stars. Wind. One lonely satellite dish. The Sky Door glows at the north edge."
+        }
+      ]
+    }
+  ]
+}
