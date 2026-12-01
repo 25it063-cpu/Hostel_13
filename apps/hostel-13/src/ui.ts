@@ -3,6 +3,19 @@
 // The overlay union includes "keypad" and "quiz" so Task 6 can add them
 // without restructuring this routing.
 
+import {
+  type KeypadBuffer,
+  createKeypadBuffer,
+  handleKeypadKey,
+  isDigitKey,
+} from "./keypad.js";
+import {
+  type QuizIndex,
+  clampQuizIndex,
+  isQuizDigitKey,
+  isQuizArrowKey,
+} from "./quiz.js";
+
 export type OverlayKind = "dialog" | "inventory" | "keypad" | "quiz";
 
 /** Content of the dialog box while it is open. */
@@ -14,32 +27,127 @@ export interface DialogContent {
   lineCount?: number;
 }
 
+/** Keypad overlay content (Requirement 8.3): the locked target plus the
+ *  running digit buffer and any wrong-code feedback. */
+export interface KeypadContent {
+  objectId: string;
+  message?: string;
+  speaker?: string;
+  buffer: KeypadBuffer;
+  feedback?: string;
+}
+
+/** Quiz overlay content (Requirements 8.4, 8.5): the question, its four
+ *  options, the currently selected option index and any wrong feedback. */
+export interface QuizContent {
+  objectId: string;
+  prompt: string;
+  options: [string, string, string, string];
+  message?: string;
+  speaker?: string;
+  selected: QuizIndex;
+  feedback?: string;
+}
+
 /** App-owned UI state (never part of GameState). */
 export interface AppUi {
   overlay: OverlayKind | null;
   dialog: DialogContent | null;
+  keypad: KeypadContent | null;
+  quiz: QuizContent | null;
 }
 
 export function createUi(): AppUi {
-  return { overlay: null, dialog: null };
+  return { overlay: null, dialog: null, keypad: null, quiz: null };
 }
 
 /** Open (or replace) the dialog box. Closes any other overlay. */
 export function openDialog(ui: AppUi, content: DialogContent): AppUi {
-  return { overlay: "dialog", dialog: content };
+  return { overlay: "dialog", dialog: content, keypad: null, quiz: null };
 }
 
 /** Close the dialog box (Requirements 3.3, 8.1: advancing past the last
  *  line, or dismissing a single-line dialog, closes the box). */
 export function closeDialog(ui: AppUi): AppUi {
-  return { overlay: null, dialog: null };
+  return { overlay: null, dialog: null, keypad: null, quiz: null };
 }
 
 /** Toggle the inventory overlay (Requirement 8.2). */
 export function toggleInventory(ui: AppUi): AppUi {
   return ui.overlay === "inventory"
-    ? { overlay: null, dialog: null }
-    : { overlay: "inventory", dialog: null };
+    ? { overlay: null, dialog: null, keypad: null, quiz: null }
+    : { overlay: "inventory", dialog: null, keypad: null, quiz: null };
+}
+
+/** Open the keypad overlay for a locked code door (lock_prompt, kind
+ *  "code"). The locked message is shown together with the keypad. */
+export function openKeypad(
+  ui: AppUi,
+  objectId: string,
+  message?: string,
+  speaker?: string
+): AppUi {
+  return {
+    overlay: "keypad",
+    dialog: null,
+    quiz: null,
+    keypad: {
+      objectId,
+      message,
+      speaker,
+      buffer: createKeypadBuffer(),
+    },
+  };
+}
+
+/** Update the keypad overlay (digit buffer / feedback) without touching
+ *  any other overlay. No-op when the keypad is not open. */
+export function updateKeypad(
+  ui: AppUi,
+  update: (content: KeypadContent) => KeypadContent
+): AppUi {
+  if (ui.overlay !== "keypad" || !ui.keypad) return ui;
+  return { ...ui, keypad: update(ui.keypad) };
+}
+
+/** Open the quiz overlay for a locked question door (lock_prompt, kind
+ *  "question"), selection starting at option 0. */
+export function openQuiz(
+  ui: AppUi,
+  objectId: string,
+  prompt: string,
+  options: [string, string, string, string],
+  message?: string,
+  speaker?: string
+): AppUi {
+  return {
+    overlay: "quiz",
+    dialog: null,
+    keypad: null,
+    quiz: {
+      objectId,
+      prompt,
+      options,
+      message,
+      speaker,
+      selected: 0,
+    },
+  };
+}
+
+/** Update the quiz overlay (selection / feedback) without touching any
+ *  other overlay. No-op when the quiz is not open. */
+export function updateQuiz(
+  ui: AppUi,
+  update: (content: QuizContent) => QuizContent
+): AppUi {
+  if (ui.overlay !== "quiz" || !ui.quiz) return ui;
+  return { ...ui, quiz: update(ui.quiz) };
+}
+
+/** Close any open keypad/quiz overlay, returning to gameplay. */
+export function closePuzzle(ui: AppUi): AppUi {
+  return { overlay: null, dialog: null, keypad: null, quiz: null };
 }
 
 /** True while ANY overlay blocks gameplay (Requirement 8.6 support). */
@@ -70,8 +178,10 @@ export function routeKey(
     return "engine";
   }
 
-  // Movement is ALWAYS ignored while any overlay is open (Requirement 8.6).
-  if (MOVE_KEYS.has(key)) {
+  // Movement is ignored while any overlay is open (Requirement 8.6) —
+  // EXCEPT the arrow keys inside the quiz, which select options
+  // (Requirement 8.4).
+  if (MOVE_KEYS.has(key) && !(ui.overlay === "quiz" && isQuizArrowKey(key))) {
     return "ignore";
   }
 
@@ -97,9 +207,29 @@ export function routeKey(
       return "ignore";
     }
 
-    // Task 6 adds digit/arrow/1-4/Enter routing for these overlays.
-    case "keypad":
-    case "quiz":
+    case "keypad": {
+      // Digits, Backspace, Enter (submit) and Escape are handled app-side
+      // via the keypad helper (Requirement 8.3); movement and letters are
+      // ignored while the keypad is open (Requirement 8.6).
+      if (isDigitKey(key) || key === "Backspace" || key === "Enter" || key === "Escape") {
+        return "consume";
+      }
       return "ignore";
+    }
+
+    case "quiz": {
+      // 1–4, arrows, Enter (submit) and Escape are handled app-side via
+      // the quiz helper (Requirement 8.4). WASD movement is ignored
+      // (Requirement 8.6) while the quiz is open; arrows select options.
+      if (
+        isQuizDigitKey(key) ||
+        isQuizArrowKey(key) ||
+        key === "Enter" ||
+        key === "Escape"
+      ) {
+        return "consume";
+      }
+      return "ignore";
+    }
   }
 }

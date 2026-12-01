@@ -19,8 +19,15 @@ import {
   openDialog,
   closeDialog,
   toggleInventory,
+  openKeypad,
+  openQuiz,
+  updateKeypad,
+  updateQuiz,
+  closePuzzle,
   routeKey,
 } from "./ui.js";
+import { handleKeypadKey } from "./keypad.js";
+import { handleQuizKey, clampQuizIndex } from "./quiz.js";
 
 // --- Canvas setup ---
 const canvas = document.getElementById("game") as HTMLCanvasElement | null;
@@ -46,6 +53,17 @@ const dialogSpeakerEl = document.getElementById("dialog-speaker")!;
 const dialogTextEl = document.getElementById("dialog-text")!;
 const inventoryEl = document.getElementById("inventory-overlay")!;
 const inventoryListEl = document.getElementById("inventory-list")!;
+const keypadEl = document.getElementById("keypad-overlay")!;
+const keypadSpeakerEl = document.getElementById("keypad-speaker")!;
+const keypadMessageEl = document.getElementById("keypad-message")!;
+const keypadDisplayEl = document.getElementById("keypad-display")!;
+const keypadFeedbackEl = document.getElementById("keypad-feedback")!;
+const quizEl = document.getElementById("quiz-overlay")!;
+const quizSpeakerEl = document.getElementById("quiz-speaker")!;
+const quizMessageEl = document.getElementById("quiz-message")!;
+const quizPromptEl = document.getElementById("quiz-prompt")!;
+const quizOptionsEl = document.getElementById("quiz-options")!;
+const quizFeedbackEl = document.getElementById("quiz-feedback")!;
 const announcerEl = document.getElementById("announcer")!;
 
 function announce(text: string): void {
@@ -89,6 +107,43 @@ function syncDom(): void {
     inventoryListEl.focus(); // keyboard-accessible (Requirement 8.2)
   } else {
     inventoryEl.classList.add("hidden");
+  }
+
+  if (ui.overlay === "keypad" && ui.keypad) {
+    keypadSpeakerEl.textContent = ui.keypad.speaker ?? "";
+    keypadSpeakerEl.style.display = ui.keypad.speaker ? "block" : "none";
+    keypadMessageEl.textContent = ui.keypad.message ?? "";
+    keypadDisplayEl.textContent =
+      ui.keypad.buffer.digits + "_".repeat(
+        Math.max(0, Math.min(4, 4 - ui.keypad.buffer.digits.length))
+      );
+    keypadFeedbackEl.textContent = ui.keypad.feedback ?? "";
+    keypadEl.classList.remove("hidden");
+    keypadEl.focus();
+  } else {
+    keypadEl.classList.add("hidden");
+  }
+
+  if (ui.overlay === "quiz" && ui.quiz) {
+    quizSpeakerEl.textContent = ui.quiz.speaker ?? "";
+    quizSpeakerEl.style.display = ui.quiz.speaker ? "block" : "none";
+    quizMessageEl.textContent = ui.quiz.message ?? "";
+    quizPromptEl.textContent = ui.quiz.prompt;
+    quizOptionsEl.innerHTML = "";
+    ui.quiz.options.forEach((option, i) => {
+      const li = document.createElement("li");
+      li.textContent = `${i + 1}. ${option}`;
+      if (i === ui.quiz!.selected) {
+        li.classList.add("selected"); // visually identifiable (Req 8.5)
+        li.setAttribute("aria-selected", "true");
+      }
+      quizOptionsEl.appendChild(li);
+    });
+    quizFeedbackEl.textContent = ui.quiz.feedback ?? "";
+    quizEl.classList.remove("hidden");
+    quizEl.focus();
+  } else {
+    quizEl.classList.add("hidden");
   }
 }
 
@@ -147,12 +202,56 @@ engine.on((ev) => {
       break;
     }
 
+    case "lock_prompt": {
+      // A locked code/question door: open the matching keyboard-driven
+      // puzzle overlay (Requirements 8.3, 8.4, 8.7).
+      if (ev.kind === "code") {
+        ui = openKeypad(ui, ev.objectId, ev.message, ev.speaker);
+        announce(
+          (ev.speaker ? `${ev.speaker}: ` : "") +
+            (ev.message ?? "A keypad blinks.") +
+            " Enter the code using the number keys, then press Enter."
+        );
+      } else {
+        ui = openQuiz(
+          ui,
+          ev.objectId,
+          ev.prompt ?? "",
+          ev.options ?? ["", "", "", ""],
+          ev.message,
+          ev.speaker
+        );
+        announce(
+          (ev.speaker ? `${ev.speaker}: ` : "") +
+            (ev.message ? ev.message + " " : "") +
+            (ev.prompt ?? "") +
+            " Four options. Use arrows or 1 to 4, then Enter."
+        );
+      }
+      break;
+    }
+
     case "lock_result": {
       if (ev.unlocked) {
         announce("Unlocked.");
         ui = closeDialog(ui);
+      } else if (ui.overlay === "keypad" && ui.keypad) {
+        // Wrong code: feedback inside the keypad; retry unlimited (Req 5.4).
+        const message = ev.message + (ev.hint ? ` Hint: ${ev.hint}` : "");
+        ui = updateKeypad(ui, (content) => ({ ...content, feedback: message }));
+        announce(
+          (ev.speaker ? `${ev.speaker}: ` : "") + message
+        );
+      } else if (ui.overlay === "quiz" && ui.quiz) {
+        // Wrong answer: feedback + hint inside the quiz; retry unlimited.
+        const message = ev.message + (ev.hint ? ` Hint: ${ev.hint}` : "");
+        ui = updateQuiz(ui, (content) => ({ ...content, feedback: message }));
+        announce(
+          (ev.speaker ? `${ev.speaker}: ` : "") + message
+        );
       } else {
-        // Locked feedback: dialog box (with optional speaker) + announcement.
+        // Locked feedback outside a puzzle overlay: dialog box (with
+        // optional speaker) + announcement.
         ui = openDialog(ui, {
           speaker: ev.speaker,
           text: ev.message,
@@ -214,6 +313,57 @@ window.addEventListener("keydown", (e: KeyboardEvent) => {
     setUi(toggleInventory(ui));
     return;
   }
+
+  if (ui.overlay === "keypad" && ui.keypad) {
+    // Numeric keypad: digits append, Backspace erases, Enter submits the
+    // buffered code to the engine (Requirement 8.3); Escape leaves.
+    const objectId = ui.keypad.objectId;
+    const result = handleKeypadKey(ui.keypad.buffer, key);
+    ui = updateKeypad(ui, (content) => ({
+      ...content,
+      buffer: result.buffer,
+      feedback:
+        result.kind === "updated" || result.kind === "submit"
+          ? ""
+          : content.feedback,
+    }));
+    if (result.kind === "submit" && result.code.length > 0) {
+      engine.dispatch({ type: "submit_code", objectId, code: result.code });
+      announce(`Code ${result.code} entered.`);
+    } else if (result.kind === "cancel") {
+      ui = closePuzzle(ui);
+    }
+    setUi(ui);
+    return;
+  }
+
+  if (ui.overlay === "quiz" && ui.quiz) {
+    // Quiz: arrows/1–4 select (clamped to 0..3), Enter submits the answer
+    // index to the engine (Requirement 8.4); Escape leaves.
+    const objectId = ui.quiz.objectId;
+    const result = handleQuizKey(ui.quiz.selected, key);
+    if (result.kind === "moved") {
+      ui = updateQuiz(ui, (content) => ({
+        ...content,
+        selected: result.selected,
+        feedback: "",
+      }));
+      announce(`Option ${result.selected + 1}: ${ui.quiz!.options[result.selected]}`);
+    } else if (result.kind === "submit") {
+      const selected = clampQuizIndex(ui.quiz.selected);
+      engine.dispatch({
+        type: "submit_answer",
+        objectId,
+        index: selected,
+      });
+      announce(`Answer ${selected + 1}: ${ui.quiz.options[selected]}`);
+    } else if (result.kind === "cancel") {
+      ui = closePuzzle(ui);
+    }
+    setUi(ui);
+    return;
+  }
+
   if (ui.overlay === "inventory") {
     setUi(toggleInventory(ui)); // Enter / E / Esc closes the overlay
     return;

@@ -53,6 +53,52 @@
         max-height: 100%;
         overflow: auto;
       }
+      #keypad-overlay,
+      #quiz-overlay {
+        top: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        bottom: auto;
+        max-width: 460px;
+        margin-top: 12vh;
+      }
+      #keypad-display {
+        font-size: 26px;
+        letter-spacing: 8px;
+        color: #00f0ff;
+        border: 1px solid #00f0ff;
+        padding: 8px 12px;
+        min-height: 44px;
+        margin: 8px 0;
+        text-align: center;
+      }
+      #keypad-feedback,
+      #quiz-feedback {
+        min-height: 18px;
+        color: #ff6a6a;
+        font-size: 12px;
+        margin-bottom: 4px;
+      }
+      #quiz-options {
+        list-style: none;
+        margin: 8px 0;
+        padding: 0;
+      }
+      #quiz-options li {
+        padding: 6px 8px;
+        border: 1px solid transparent;
+        border-radius: 4px;
+        margin-bottom: 2px;
+      }
+      #quiz-options li.selected {
+        border-color: #00f0ff;
+        background: rgba(0, 240, 255, 0.12);
+        color: #00f0ff;
+        font-weight: bold;
+      }
+      #quiz-options li.selected::before {
+        content: "\25B8 ";
+      }
       #inventory-overlay h2 {
         margin: 0 0 8px;
         color: #00f0ff;
@@ -105,6 +151,25 @@
         <h2>Inventory</h2>
         <ul id="inventory-list" tabindex="0"></ul>
         <span class="hint">I / Enter / Esc to close</span>
+      </div>
+
+      <!-- Numeric keypad overlay (Requirement 8.3): digits + Enter, no mouse -->
+      <div id="keypad-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Code keypad" tabindex="-1">
+        <span id="keypad-speaker" class="speaker"></span>
+        <p id="keypad-message"></p>
+        <div id="keypad-display" aria-label="Entered code"></div>
+        <p id="keypad-feedback"></p>
+        <span class="hint">Type digits &nbsp;·&nbsp; Backspace to erase &nbsp;·&nbsp; Enter to submit &nbsp;·&nbsp; Esc to leave</span>
+      </div>
+
+      <!-- Four-option multiple-choice quiz overlay (Requirements 8.4, 8.5) -->
+      <div id="quiz-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Question" tabindex="-1">
+        <span id="quiz-speaker" class="speaker"></span>
+        <p id="quiz-message"></p>
+        <p id="quiz-prompt"></p>
+        <ul id="quiz-options"></ul>
+        <p id="quiz-feedback"></p>
+        <span class="hint">Arrows or 1–4 to choose &nbsp;·&nbsp; Enter to submit &nbsp;·&nbsp; Esc to leave</span>
       </div>
 
       <!-- Aria-live region announcing important events (Requirement 8.7) -->

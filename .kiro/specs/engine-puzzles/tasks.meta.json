@@ -65,6 +65,18 @@
         "chatSessionId": "sess_7c8d7098-ab71-4f85-8417-6c2918fbdc62",
         "timestamp": 1796133032143
       }
+    ],
+    "6. App keypad and quiz with keyboard helper tests": [
+      {
+        "executionId": "59851b5d-435b-45ec-b8e1-7168b4d4292c",
+        "chatSessionId": "sess_0d6a1820-eacb-43e1-8a79-f6ac2be570ec",
+        "timestamp": 1796133218447
+      },
+      {
+        "executionId": "59851b5d-435b-45ec-b8e1-7168b4d4292c",
+        "chatSessionId": "sess_0d6a1820-eacb-43e1-8a79-f6ac2be570ec",
+        "timestamp": 1796133579654
+      }
     ]
   }
 }

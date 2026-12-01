@@ -40,7 +40,7 @@ Implement Stage 2 of the Wraith Engine: object interaction, inventory, three loc
   - `_Requirements: 3.1, 3.3, 4.2, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7_`
   - Use less No of credits lesser than 2
 
-- [ ] 6. App keypad and quiz with keyboard helper tests
+- [x] 6. App keypad and quiz with keyboard helper tests
   - In `apps/hostel-13/src/renderer.ts` and `main.ts`: a numeric keypad accepting digits and Enter (rejects non-digits) that dispatches `submit_code`; a four-option multiple-choice quiz with arrow-key or 1–4 selection, Enter to submit, and a visually identifiable selected option, dispatching `submit_answer`; movement keys are ignored while the keypad or quiz is open; quiz selection clamps to 0..3.
   - Write unit tests for the pure keyboard helpers (quiz index arithmetic, keypad buffer append/backspace/submit) placed in the app's testable modules; app DOM wiring verified by these helpers plus the engine tests from tasks 1–4.
   - `_Requirements: 8.2, 8.3, 8.4, 8.6, 8.7_`
@@ -53,6 +53,7 @@ Implement Stage 2 of the Wraith Engine: object interaction, inventory, three loc
 - Lock states live in `roomStates[roomId].unlockedObjectIds`; pickups in `removedObjectIds`; inventory holds item ids. No schema fields are renamed or removed — only additive event/action union members.
 - Notes, terminals and ghosts always use the LAST (default, condition-less) variant of their `variants` list until engine-story (Stage 3) adds conditional text.
 - Engine code stays pure (no DOM); all rendering, overlays and the aria-live region live in `apps/hostel-13`.
+- Use less No of credits lesser than 2
 
 ## Task Dependency Graph
 

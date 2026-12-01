@@ -8,6 +8,11 @@ import {
   openDialog,
   closeDialog,
   toggleInventory,
+  openKeypad,
+  openQuiz,
+  updateKeypad,
+  updateQuiz,
+  closePuzzle,
   isOverlayOpen,
   routeKey,
 } from "./ui.js";
@@ -46,7 +51,6 @@ describe("app ui overlay state", () => {
 });
 
 describe("key routing while overlays are open", () => {
-  const moveKeys = ["w", "a", "s", "d", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
 
   it("routes every key to the engine when no overlay is open", () => {
     const ui = createUi();
@@ -55,15 +59,48 @@ describe("key routing while overlays are open", () => {
     expect(routeKey("i", ui)).toBe("engine");
   });
 
-  it("ignores ALL movement keys while any overlay is open (Req 8.6)", () => {
+  it("ignores WASD movement keys while any overlay is open (Req 8.6)", () => {
     const dialog = openDialog(createUi(), { text: "Hi", lineIndex: 0, lineCount: 2 });
     const inventory = toggleInventory(createUi());
-    const keypad = { overlay: "keypad", dialog: null } as const;
-    const quiz = { overlay: "quiz", dialog: null } as const;
+    const keypad = openKeypad(createUi(), "door_9");
+    const quiz = openQuiz(createUi(), "door_2", "Q?", ["a", "b", "c", "d"]);
     for (const ui of [dialog, inventory, keypad, quiz]) {
-      for (const key of moveKeys) {
-        expect(routeKey(key, ui as never)).toBe("ignore");
+      for (const key of ["w", "a", "s", "d", "W", "A", "S", "D"]) {
+        expect(routeKey(key, ui)).toBe("ignore");
       }
+    }
+  });
+
+  it("arrows are ignored in dialog, inventory and keypad (Req 8.6)", () => {
+    const dialog = openDialog(createUi(), { text: "Hi", lineIndex: 0, lineCount: 2 });
+    const inventory = toggleInventory(createUi());
+    const keypad = openKeypad(createUi(), "door_9");
+    for (const ui of [dialog, inventory, keypad]) {
+      for (const key of ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"]) {
+        expect(routeKey(key, ui)).toBe("ignore");
+      }
+    }
+  });
+
+  it("keypad: digits, Backspace, Enter and Escape are consumed app-side (Req 8.3)", () => {
+    const ui = openKeypad(createUi(), "door_9");
+    for (const key of ["0", "5", "9", "Backspace", "Enter", "Escape"]) {
+      expect(routeKey(key, ui)).toBe("consume");
+    }
+    // Everything else (movement, letters) is swallowed.
+    for (const key of ["w", "e", "i", "ArrowUp", "-"]) {
+      expect(routeKey(key, ui)).toBe("ignore");
+    }
+  });
+
+  it("quiz: 1–4, arrows, Enter and Escape are consumed app-side (Req 8.4)", () => {
+    const ui = openQuiz(createUi(), "door_2", "Q?", ["a", "b", "c", "d"]);
+    for (const key of ["1", "2", "3", "4", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Enter", "Escape"]) {
+      expect(routeKey(key, ui)).toBe("consume");
+    }
+    // WASD and other keys are swallowed while the quiz is open.
+    for (const key of ["w", "a", "s", "d", "e", "i", "q"]) {
+      expect(routeKey(key, ui)).toBe("ignore");
     }
   });
 
@@ -93,5 +130,83 @@ describe("key routing while overlays are open", () => {
     expect(routeKey("e", ui)).toBe("consume");
     expect(routeKey("Escape", ui)).toBe("consume");
     expect(routeKey("q", ui)).toBe("ignore");
+  });
+});
+
+describe("keypad and quiz overlay state", () => {
+  it("openKeypad replaces any overlay with a fresh empty buffer (Req 8.3)", () => {
+    let ui = openDialog(createUi(), { text: "locked" });
+    ui = openKeypad(ui, "door_9", "Four digits needed.", "Keypad");
+    expect(ui.overlay).toBe("keypad");
+    expect(ui.keypad?.objectId).toBe("door_9");
+    expect(ui.keypad?.buffer.digits).toBe("");
+    expect(ui.keypad?.message).toBe("Four digits needed.");
+    expect(ui.keypad?.speaker).toBe("Keypad");
+    expect(ui.dialog).toBeNull();
+  });
+
+  it("updateKeypad updates the buffer and feedback without closing the overlay", () => {
+    let ui = openKeypad(createUi(), "door_9");
+    ui = updateKeypad(ui, (c) => ({
+      ...c,
+      buffer: { digits: c.buffer.digits + "06" },
+    }));
+    expect(ui.keypad?.buffer.digits).toBe("06");
+    ui = updateKeypad(ui, (c) => ({ ...c, feedback: "Wrong code." }));
+    expect(ui.keypad?.feedback).toBe("Wrong code.");
+    expect(ui.overlay).toBe("keypad");
+  });
+
+  it("updateKeypad is a no-op when the keypad is not open", () => {
+    const ui = toggleInventory(createUi());
+    expect(updateKeypad(ui, (c) => ({ ...c, buffer: { digits: "1" } }))).toBe(ui);
+  });
+
+  it("openQuiz starts with option 0 selected and holds prompt and options (Req 8.4/8.5)", () => {
+    const ui = openQuiz(
+      createUi(),
+      "door_2",
+      "What error?",
+      ["a", "b", "c", "d"],
+      "The door hums.",
+      "Ghost"
+    );
+    expect(ui.overlay).toBe("quiz");
+    expect(ui.quiz?.selected).toBe(0);
+    expect(ui.quiz?.prompt).toBe("What error?");
+    expect(ui.quiz?.options).toEqual(["a", "b", "c", "d"]);
+    expect(ui.quiz?.speaker).toBe("Ghost");
+  });
+
+  it("updateQuiz changes the selection in place, clamped content stays 0..3", () => {
+    let ui = openQuiz(createUi(), "door_2", "Q?", ["a", "b", "c", "d"]);
+    ui = updateQuiz(ui, (c) => ({ ...c, selected: 3 }));
+    expect(ui.quiz?.selected).toBe(3);
+    ui = updateQuiz(ui, (c) => ({ ...c, feedback: "Nope." }));
+    expect(ui.quiz?.feedback).toBe("Nope.");
+    expect(ui.quiz?.selected).toBe(3);
+    expect(updateQuiz(toggleInventory(createUi()), () => {
+      throw new Error("must not run");
+    }).overlay).toBe("inventory");
+  });
+
+  it("closePuzzle clears keypad and quiz and returns to gameplay", () => {
+    let ui = openKeypad(createUi(), "door_9");
+    ui = closePuzzle(ui);
+    expect(isOverlayOpen(ui)).toBe(false);
+    expect(ui.keypad).toBeNull();
+    ui = openQuiz(createUi(), "door_2", "Q?", ["a", "b", "c", "d"]);
+    ui = closePuzzle(ui);
+    expect(isOverlayOpen(ui)).toBe(false);
+    expect(ui.quiz).toBeNull();
+  });
+
+  it("openKeypad/openQuiz close a previously open dialog", () => {
+    let ui = openDialog(createUi(), { text: "x" });
+    ui = openQuiz(ui, "door_2", "Q?", ["a", "b", "c", "d"]);
+    expect(ui.overlay).toBe("quiz");
+    ui = openDialog(ui, { text: "y" });
+    expect(ui.overlay).toBe("dialog");
+    expect(ui.quiz).toBeNull();
   });
 });
