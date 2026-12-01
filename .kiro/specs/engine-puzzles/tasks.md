@@ -27,10 +27,11 @@ Implement Stage 2 of the Wraith Engine: object interaction, inventory, three loc
   - `_Requirements: 3.1, 3.3, 4.1, 4.3, 4.4, 4.5, 5.1, 5.2, 5.3, 5.4, 5.6, 5.8_`
   - Use less no of credits 
 
-- [ ] 4. Ghost dialogue, notes and terminals with tests
+- [x] 4. Ghost dialogue, notes and terminals with tests
   - In `interaction.ts`: notes and terminals emit `dialog_text` with the LAST variant (the default, condition-less one) — the first variants of Byte and the fridge have conditions, so until engine-story (Stage 3) adds conditional text, always select the last variant — and are never removed, readable repeatedly (Requirement 3.5); ghosts are solid, stationary, never change state (Requirement 3.8); multi-line ghost dialogue advances one line per `interact`, emitting `dialog_text` with `lineIndex`/`lineCount`, then `dialog_advanced` (Requirement 3.6); dialogue is per ghost object so the same `characterId` can appear in several rooms with its own `variants` (Requirement 3.7). Ghost dialogue also uses the last variant of its `variants` list.
   - Unit tests: note read twice yields the same event and the object stays; ghost three-line conversation advances in order over four presses (last press closes); same character id in two rooms shows different dialogue; ghosts never move and never appear in `removedObjectIds` or `unlockedObjectIds`.
   - `_Requirements: 3.3, 3.4, 3.5, 3.6, 3.7, 3.8_`
+  - Use less No of credits lesser than 2
 
 - [ ] 5. App dialog, inventory overlay, aria-live, shapes and level loading
   - In `apps/hostel-13/src/renderer.ts` and `main.ts`: add a dialog box with optional speaker name; an inventory overlay (I to open, keyboard-accessible, lists names and descriptions) that emits `inventory_opened` behaviour through the app state; an aria-live region announcing `item_picked_up`, `lock_result`, `door_unlocked`, `alcove_opened` and dialog text; movement keys are ignored while any overlay (dialog, inventory) is open; advancing dialog at the last line closes the box. No mouse-only interactions anywhere.

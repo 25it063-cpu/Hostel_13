@@ -288,30 +288,53 @@ export function createEngineWorld(level: Level): EngineWorld {
   }
 
   /** Ghosts: multi-line dialogue from the LAST (default) variant; each
-   *  subsequent interact advances one line (dialog_advanced). */
+   *  subsequent interact advances one line (dialog_text followed by
+   *  dialog_advanced); the press past the last line CLOSES the dialogue
+   *  by emitting dialog_advanced with lineIndex = lineCount (Requirement
+   *  3.6).  Ghosts are solid, stationary and never change state
+   *  (Requirement 3.8); dialogue state is per ghost object so the same
+   *  characterId in another room has its own variants and progress
+   *  (Requirement 3.7). */
   function handleGhost(ghost: GhostObject): void {
     const variant = ghost.variants[ghost.variants.length - 1];
     const lines = Array.isArray(variant.text) ? variant.text : [variant.text];
 
-    const inProgress =
-      session.dialog !== undefined && session.dialog.objectId === ghost.id;
-    let lineIndex = inProgress ? session.dialog!.lineIndex + 1 : 0;
-    if (lineIndex >= lines.length) {
-      lineIndex = lines.length - 1;
-    }
-    session.dialog = { objectId: ghost.id, lineIndex };
+    session.activeLock = undefined;
 
-    if (inProgress) {
-      bus.emit({ type: "dialog_advanced", objectId: ghost.id, lineIndex });
+    const open =
+      session.dialog !== undefined && session.dialog.objectId === ghost.id;
+    const nextIndex = open ? session.dialog!.lineIndex + 1 : 0;
+
+    if (nextIndex >= lines.length) {
+      // Press past the last line: close the dialogue.  The closing
+      // dialog_advanced carries lineIndex = lineCount so the app can
+      // distinguish "closed" from any valid line index.
+      session.dialog = undefined;
+      bus.emit({
+        type: "dialog_advanced",
+        objectId: ghost.id,
+        lineIndex: lines.length,
+      });
+      return;
     }
+
+    session.dialog = { objectId: ghost.id, lineIndex: nextIndex };
+
     bus.emit({
       type: "dialog_text",
       objectId: ghost.id,
       speaker: ghost.characterId,
-      text: lines[lineIndex],
-      lineIndex,
+      text: lines[nextIndex],
+      lineIndex: nextIndex,
       lineCount: lines.length,
     });
+    if (open) {
+      bus.emit({
+        type: "dialog_advanced",
+        objectId: ghost.id,
+        lineIndex: nextIndex,
+      });
+    }
   }
 
   /** submit_code: only acts on the active locked code target. */
