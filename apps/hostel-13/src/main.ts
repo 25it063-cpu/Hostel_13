@@ -12,7 +12,7 @@ import {
   type GameState,
 } from "wraith-engine";
 import hostelLevelJson from "./levels/hostel-13.json";
-import { drawRoom } from "./renderer.js";
+import { drawRoom, startTransition, isTransitionActive } from "./renderer.js";
 import {
   type AppUi,
   createUi,
@@ -323,6 +323,11 @@ engine.on((ev) => {
       break;
     }
 
+    case "room_changed": {
+      startTransition(ev.roomId);
+      break;
+    }
+
     case "door_unlocked": {
       announce("The door unlocks.");
       break;
@@ -387,6 +392,7 @@ window.addEventListener("keydown", (e: KeyboardEvent) => {
     const action = mapKeyToAction(e.key);
     if (action) {
       e.preventDefault();
+      if (action.type === "move" && isTransitionActive()) return;
       engine.dispatch(action);
       if (action.type === "open_inventory") {
         setUi(toggleInventory(ui));

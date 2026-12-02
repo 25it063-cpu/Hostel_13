@@ -5,6 +5,7 @@
 // keep tiles square, centre the room, and leave the rest as background.
 
 import type { GameState, Level, Room } from "wraith-engine";
+import { TRANSITION_MS, transitionAlpha } from "./transition.js";
 
 /** Reference tile size the art proportions were designed against. */
 const BASE_CELL = 64;
@@ -64,8 +65,27 @@ let slideFrom = { col: 0, row: 0 };
 let slideStart = 0;
 let facingLeft = false;
 
+// Room-change fade (renderer only): null when idle.
+let transition: { start: number; label: string } | null = null;
+
+/** Begin the 400 ms room-change fade; no-op under reduced motion. */
+export function startTransition(roomId: string): void {
+  if (reducedMotion()) return;
+  transition = {
+    start: performance.now(),
+    label: roomId.replace(/_/g, " ").toUpperCase(),
+  };
+}
+
+/** True while the room-change fade is running. */
+export function isTransitionActive(): boolean {
+  return (
+    transition !== null && performance.now() - transition.start < TRANSITION_MS
+  );
+}
+
 function ensureLoop(): void {
-  if (rafId !== null || reducedMotion()) return;
+  if (rafId !== null || (reducedMotion() && !isTransitionActive())) return;
   rafId = requestAnimationFrame(() => {
     rafId = null;
     lastDraw?.();
@@ -525,4 +545,32 @@ export function drawRoom(
   drawDialogPortrait(dialog, now, motion, cssW, cssH, dpr);
 
   if (pauseMenu) drawPauseMenu(ctx, pauseMenu, ox, oy, cssW, cssH);
+  drawTransition(ctx, now, ox, oy, cssW, cssH);
+}
+
+function drawTransition(
+  ctx: CanvasRenderingContext2D,
+  now: number,
+  ox: number,
+  oy: number,
+  cssW: number,
+  cssH: number
+): void {
+  if (!transition) return;
+  const elapsed = now - transition.start;
+  if (elapsed >= TRANSITION_MS) {
+    transition = null;
+    return;
+  }
+  const alpha = transitionAlpha(elapsed);
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = "#000000";
+  ctx.fillRect(-ox, -oy, cssW, cssH);
+  ctx.font = `bold ${Math.max(16, Math.min(cssW, cssH) * 0.05)}px monospace`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = "#ff00ff";
+  ctx.fillText(transition.label, cssW / 2 - ox, cssH / 2 - oy);
+  ctx.restore();
 }
