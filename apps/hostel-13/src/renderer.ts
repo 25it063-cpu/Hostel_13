@@ -9,27 +9,100 @@ import type { GameState, Level, Room } from "wraith-engine";
 /** Reference tile size the art proportions were designed against. */
 const BASE_CELL = 64;
 
-type RoomImage = { img: HTMLImageElement; ok: boolean };
-const roomImages = new Map<string, RoomImage>();
+type CachedImage = { img: HTMLImageElement; ok: boolean };
+const imageCache = new Map<string, CachedImage>();
 let lastDraw: (() => void) | null = null;
 
-/** Lazily load /rooms/<id>.png; `ok` stays false if it is missing. */
-function getRoomImage(id: string): RoomImage {
-  let entry = roomImages.get(id);
+/** Lazily load an image; `ok` stays false if it is missing or fails. */
+function getImage(url: string): CachedImage {
+  let entry = imageCache.get(url);
   if (!entry) {
     const img = new Image();
-    const e: RoomImage = { img, ok: false };
+    const e: CachedImage = { img, ok: false };
     img.onload = () => {
       e.ok = true;
       lastDraw?.();
     };
-    img.src = `/rooms/${id}.png`;
+    img.src = url;
     entry = e;
-    roomImages.set(id, e);
+    imageCache.set(url, entry);
   }
   return entry;
 }
 
+const getRoomImage = (id: string): CachedImage => getImage(`/rooms/${id}.png`);
+
+/** Draw a soft dark oval shadow on the floor, centred at (x, y). */
+function drawShadow(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  rx: number,
+  ry: number
+): void {
+  ctx.save();
+  ctx.fillStyle = "rgba(0,0,0,0.4)";
+  ctx.filter = `blur(${Math.max(1, ry * 0.5)}px)`;
+  ctx.beginPath();
+  ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+const SPRITE_HEIGHT_TILES = 1.6;
+const SLIDE_MS = 120;
+const FLOAT_PERIOD_MS = 2400;
+
+const reducedMotion = (): boolean =>
+  typeof window.matchMedia === "function" &&
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Renderer-only animation state (the engine position changes instantly).
+let rafId: number | null = null;
+let slideRoomId: string | null = null;
+let slideTarget: { col: number; row: number } | null = null;
+let slideFrom = { col: 0, row: 0 };
+let slideStart = 0;
+let facingLeft = false;
+
+function ensureLoop(): void {
+  if (rafId !== null || reducedMotion()) return;
+  rafId = requestAnimationFrame(() => {
+    rafId = null;
+    lastDraw?.();
+  });
+}
+
+/** Vertical float offset in px; 0 when reduced motion is requested. */
+function floatOffset(now: number, cell: number, phase: number): number {
+  if (reducedMotion()) return 0;
+  return Math.sin((now / FLOAT_PERIOD_MS) * Math.PI * 2 + phase) * cell * 0.04;
+}
+
+/**
+ * Draw a sprite ~1.6 tiles tall, centred on the tile, feet on the tile
+ * bottom, with a shadow. Returns false if the image is not available.
+ */
+function drawSprite(
+  ctx: CanvasRenderingContext2D,
+  url: string,
+  cx: number,
+  tileBottom: number,
+  cell: number,
+  bob: number,
+  flip: boolean
+): boolean {
+  const spr = getImage(url);
+  if (!spr.ok || spr.img.naturalWidth <= 0) return false;
+  const h = cell * SPRITE_HEIGHT_TILES;
+  const w = (spr.img.naturalWidth / spr.img.naturalHeight) * h;
+  drawShadow(ctx, cx, tileBottom - cell * 0.06, cell * 0.3, cell * 0.08);
+  ctx.save();
+  ctx.translate(cx, 0);
+  if (flip) ctx.scale(-1, 1);
+  ctx.drawImage(spr.img, -w / 2, tileBottom - h + bob, w, h);
+  ctx.restore();
+  return true;
+}
 export function drawRoom(
   ctx: CanvasRenderingContext2D,
   state: GameState,
@@ -98,6 +171,31 @@ export function drawRoom(
     ctx.stroke();
   }
 
+  // --- animation clock / player slide (renderer only) ---
+  const now = performance.now();
+  const motion = !reducedMotion();
+  const pos = state.player.position;
+  if (slideRoomId !== room.id || !slideTarget) {
+    slideFrom = { col: pos.col, row: pos.row };
+    slideStart = now - SLIDE_MS;
+  } else if (slideTarget.col !== pos.col || slideTarget.row !== pos.row) {
+    const t0 = Math.min(1, (now - slideStart) / SLIDE_MS);
+    const cur = {
+      col: slideFrom.col + (slideTarget.col - slideFrom.col) * t0,
+      row: slideFrom.row + (slideTarget.row - slideFrom.row) * t0,
+    };
+    if (pos.col !== slideTarget.col) facingLeft = pos.col < slideTarget.col;
+    slideFrom = motion ? cur : { col: pos.col, row: pos.row };
+    slideStart = now;
+  }
+  slideRoomId = room.id;
+  slideTarget = { col: pos.col, row: pos.row };
+  const st = motion ? Math.min(1, (now - slideStart) / SLIDE_MS) : 1;
+  const e = 1 - (1 - st) * (1 - st);
+  const drawCol = slideFrom.col + (pos.col - slideFrom.col) * e;
+  const drawRow = slideFrom.row + (pos.row - slideFrom.row) * e;
+  if (motion) ensureLoop();
+
   // --- objects ---
   const roomState = state.roomStates[room.id];
   const removed = roomState?.removedObjectIds ?? [];
@@ -106,11 +204,55 @@ export function drawRoom(
     const x = obj.position.col * cell + cell / 2;
     const y = obj.position.row * cell + cell / 2;
     const s = cell / BASE_CELL;
+    const tileX = obj.position.col * cell;
+    const tileY = obj.position.row * cell;
+
+    if (obj.type === "ghost") {
+      const id = (obj as { characterId?: string }).characterId;
+      if (id === "byte" || id === "echo") {
+        const phase = (obj.position.col * 7 + obj.position.row * 13) % 6;
+        if (
+          drawSprite(ctx, `/characters/${id}-normal.png`, x, tileY + cell, cell, floatOffset(now, cell, phase), false)
+        ) {
+          continue;
+        }
+      }
+    }
+
+    // shadow on the floor, near the bottom of the tile
+    drawShadow(ctx, x, tileY + cell * 0.88, cell * 0.3, cell * 0.08);
+
+    // icon: fit inside the tile, resting on its lower half
+    let iconUrl: string | null = null;
+    if (obj.type === "door") {
+      const locked =
+        !!(obj as { lock?: unknown }).lock &&
+        !(roomState?.unlockedObjectIds ?? []).includes(obj.id);
+      iconUrl = locked ? "/objects/door-locked.png" : "/objects/door-open.png";
+    } else if (
+      obj.type === "note" ||
+      obj.type === "terminal" ||
+      obj.type === "item"
+    ) {
+      iconUrl = `/objects/${obj.type}.png`;
+    }
+    if (iconUrl) {
+      const icon = getImage(iconUrl);
+      if (icon.ok && icon.img.naturalWidth > 0) {
+        const k = Math.min(
+          cell / icon.img.naturalWidth,
+          cell / icon.img.naturalHeight
+        );
+        const w = icon.img.naturalWidth * k;
+        const h = icon.img.naturalHeight * k;
+        ctx.drawImage(icon.img, x - w / 2, tileY + cell * 0.95 - h, w, h);
+        continue;
+      }
+    }
+
     ctx.save();
     if (obj.type === "door") {
       // Orange rectangle with glow
-      ctx.shadowColor = "#ff6600";
-      ctx.shadowBlur = 16 * s;
       ctx.fillStyle = "#ff6600";
       ctx.fillRect(
         obj.position.col * cell + 8 * s,
@@ -120,16 +262,12 @@ export function drawRoom(
       );
     } else if (obj.type === "note") {
       // Yellow circle with glow
-      ctx.shadowColor = "#ffff00";
-      ctx.shadowBlur = 10 * s;
       ctx.fillStyle = "#ffff00";
       ctx.beginPath();
       ctx.arc(x, y, cell / 4, 0, Math.PI * 2);
       ctx.fill();
     } else if (obj.type === "item") {
       // Cyan diamond
-      ctx.shadowColor = "#00ffcc";
-      ctx.shadowBlur = 10 * s;
       ctx.fillStyle = "#00ffcc";
       ctx.beginPath();
       ctx.moveTo(x, y - cell / 4);
@@ -140,8 +278,6 @@ export function drawRoom(
       ctx.fill();
     } else if (obj.type === "ghost") {
       // Purple arc (ghost silhouette)
-      ctx.shadowColor = "#aa00ff";
-      ctx.shadowBlur = 14 * s;
       ctx.fillStyle = "#aa00ff";
       ctx.beginPath();
       ctx.arc(x, y, cell / 3, Math.PI, 0);
@@ -154,8 +290,6 @@ export function drawRoom(
       ctx.fill();
     } else if (obj.type === "terminal") {
       // Green monitor: filled rect with a darker "screen" inset
-      ctx.shadowColor = "#00ff66";
-      ctx.shadowBlur = 12 * s;
       ctx.fillStyle = "#00ff66";
       ctx.fillRect(
         obj.position.col * cell + 10 * s,
@@ -163,7 +297,6 @@ export function drawRoom(
         cell - 20 * s,
         cell - 20 * s
       );
-      ctx.shadowBlur = 0;
       ctx.fillStyle = "#05230f";
       ctx.fillRect(
         obj.position.col * cell + 18 * s,
@@ -182,8 +315,6 @@ export function drawRoom(
       }
     } else {
       // Generic white circle for unknowns
-      ctx.shadowColor = "#ffffff";
-      ctx.shadowBlur = 8 * s;
       ctx.fillStyle = "#ffffff";
       ctx.beginPath();
       ctx.arc(x, y, cell / 5, 0, Math.PI * 2);
@@ -193,8 +324,14 @@ export function drawRoom(
   }
 
   // --- player (bright magenta with strong glow) ---
-  const px = state.player.position.col * cell + cell / 2;
-  const py = state.player.position.row * cell + cell / 2;
+  const px = drawCol * cell + cell / 2;
+  const py = drawRow * cell + cell / 2;
+  const playerDrawn = drawSprite(
+    ctx, "/characters/player-normal.png", px, drawRow * cell + cell, cell,
+    floatOffset(now, cell, 0), facingLeft
+  );
+  if (!playerDrawn) {
+  drawShadow(ctx, px, py + cell * 0.38, cell * 0.3, cell * 0.08);
   ctx.save();
   ctx.shadowColor = "#ff00ff";
   ctx.shadowBlur = 24 * (cell / BASE_CELL);
@@ -203,6 +340,7 @@ export function drawRoom(
   ctx.arc(px, py, cell / 3, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
+  }
 
   // --- room label (top-left corner) ---
   ctx.save();

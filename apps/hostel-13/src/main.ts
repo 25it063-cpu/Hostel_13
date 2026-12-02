@@ -398,12 +398,13 @@ window.addEventListener("keydown", (e: KeyboardEvent) => {
       announce(`Option ${result.selected + 1}: ${ui.quiz!.options[result.selected]}`);
     } else if (result.kind === "submit") {
       const selected = clampQuizIndex(ui.quiz.selected);
+      const chosenText = ui.quiz.options[selected];
       engine.dispatch({
         type: "submit_answer",
         objectId,
         index: selected,
-      });
-      announce(`Answer ${selected + 1}: ${ui.quiz.options[selected]}`);
+        });
+        announce(`Answer ${selected + 1}: ${chosenText}`);
     } else if (result.kind === "cancel") {
       ui = closePuzzle(ui);
     }
