@@ -9,6 +9,27 @@ import type { GameState, Level, Room } from "wraith-engine";
 /** Reference tile size the art proportions were designed against. */
 const BASE_CELL = 64;
 
+type RoomImage = { img: HTMLImageElement; ok: boolean };
+const roomImages = new Map<string, RoomImage>();
+let lastDraw: (() => void) | null = null;
+
+/** Lazily load /rooms/<id>.png; `ok` stays false if it is missing. */
+function getRoomImage(id: string): RoomImage {
+  let entry = roomImages.get(id);
+  if (!entry) {
+    const img = new Image();
+    const e: RoomImage = { img, ok: false };
+    img.onload = () => {
+      e.ok = true;
+      lastDraw?.();
+    };
+    img.src = `/rooms/${id}.png`;
+    entry = e;
+    roomImages.set(id, e);
+  }
+  return entry;
+}
+
 export function drawRoom(
   ctx: CanvasRenderingContext2D,
   state: GameState,
@@ -29,13 +50,30 @@ export function drawRoom(
   const W = room.width * cell;
   const H = room.height * cell;
   ctx.translate(ox, oy);
+  lastDraw = () => drawRoom(ctx, state, level);
 
   // --- background (covers the full window, not just the room) ---
   ctx.fillStyle = "#07060d";
   ctx.fillRect(-ox, -oy, cssW, cssH);
 
+  const bg = getRoomImage(room.id);
+  const hasImage = bg.ok && bg.img.naturalWidth > 0;
+
+  if (hasImage) {
+    // --- room image stretched to the room area, with edge vignette ---
+    ctx.drawImage(bg.img, 0, 0, W, H);
+    const g = ctx.createRadialGradient(
+      W / 2, H / 2, Math.min(W, H) * 0.35,
+      W / 2, H / 2, Math.hypot(W, H) / 2
+    );
+    g.addColorStop(0, "rgba(0,0,0,0)");
+    g.addColorStop(1, "rgba(0,0,0,0.6)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+  }
+
   // --- walls (neon fill with glow) ---
-  for (const wall of room.walls) {
+  for (const wall of hasImage ? [] : room.walls) {
     ctx.save();
     ctx.shadowColor = "#00f0ff";
     ctx.shadowBlur = 12 * (cell / BASE_CELL);
@@ -47,13 +85,13 @@ export function drawRoom(
   // --- grid lines (subtle) ---
   ctx.strokeStyle = "rgba(0,240,255,0.15)";
   ctx.lineWidth = 1;
-  for (let c = 0; c <= room.width; c++) {
+  for (let c = 0; c <= (hasImage ? -1 : room.width); c++) {
     ctx.beginPath();
     ctx.moveTo(c * cell + 0.5, 0);
     ctx.lineTo(c * cell + 0.5, H);
     ctx.stroke();
   }
-  for (let r = 0; r <= room.height; r++) {
+  for (let r = 0; r <= (hasImage ? -1 : room.height); r++) {
     ctx.beginPath();
     ctx.moveTo(0, r * cell + 0.5);
     ctx.lineTo(W, r * cell + 0.5);
