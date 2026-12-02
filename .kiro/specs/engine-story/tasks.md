@@ -45,15 +45,15 @@ Implementation is in TypeScript, in `packages/wraith-engine` and `apps/hostel-13
     - HUD objective updates as flags, items and locks change, and is empty when absent.
     - _Requirements: 11.1, 11.2, 11.3_
 
-- [ ] 3. Win condition, restart and win screen
-  - [ ] 3.1 Add the `win_screen` event, the finished state and the app-side timer
+- [x] 3. Win condition, restart and win screen
+  - [x] 3.1 Add the `win_screen` event, the finished state and the app-side timer
     - Add `{ type: "win_screen"; lines: string[]; moves: number }` to `WraithEvent` in `events.ts`. This is the only type change.
     - In `transition.ts` and `engine.ts`, emit `win_screen` with `level.winTextLines ?? []` and `state.moveCounter` when the new tile holds a door with `winExit: true`. Do not emit `room_changed`. Set a finished flag that is not part of `GameState`. While it is set, `move` and `interact` emit nothing and leave state unchanged. `restart()` clears it.
     - Check that `restart()` rebuilds flags, inventory, locks, `visitedRooms` and `moveCounter` from `frozenInitial`, and that `moveCounter` increments on `move_completed`.
     - In `apps/hostel-13` (`main.ts` and `ui.ts`), start an app clock when a game starts or restarts. Show win text, moves and elapsed time on the win screen. The win screen restarts with the Enter key. The Esc pause menu is out of scope for this spec. The elapsed time is not engine state and is not saved.
     - _Requirements: 7.1, 7.2, 7.3_
 
-  - [ ] 3.2 Write example tests for win and restart
+  - [x] 3.2 Write example tests for win and restart
     - A win exit emits `win_screen` and no `room_changed`. The event has no time field.
     - After `win_screen`, `move` and `interact` emit nothing and leave state unchanged until `restart()`.
     - `restart()` resets flags, inventory, locks, `visitedRooms` and `moveCounter`. `save()` and `restore()` roundtrip flags, `visitedRooms` and `moveCounter`.

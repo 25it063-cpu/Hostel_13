@@ -64,17 +64,55 @@ export function createEngineWorld(level: Level): EngineWorld {
   // regardless of any lazy mutations (ensureRoomState, etc.) applied later.
   const frozenInitial: GameState = deepClone(initialState);
 
+  // Set once the win exit is taken; not part of GameState. Cleared by restart().
+  let finished = false;
+
+  /** True when the player stands on a door tile marked winExit. */
+  function isWinExitTile(): boolean {
+    const room = level.rooms.find((r) => r.id === current.currentRoomId);
+    const pos = current.player.position;
+    return (
+      room?.objects.some(
+        (o) =>
+          o.type === "door" &&
+          (o as DoorObject).winExit === true &&
+          o.position.col === pos.col &&
+          o.position.row === pos.row
+      ) ?? false
+    );
+  }
+
   // ---------------------------------------------------------------------------
   // dispatch
   // ---------------------------------------------------------------------------
 
   function dispatch(action: InputAction): void {
+    if (
+      finished &&
+      (action.type === "move" ||
+        action.type === "interact" ||
+        action.type === "advance_dialog")
+    ) {
+      return;
+    }
     switch (action.type) {
       case "move": {
         const result = applyMove(level, current, action.direction);
         current = result.state;
 
-        if (result.type === "moved") {
+        if (result.type === "transitioned" && isWinExitTile()) {
+          finished = true;
+          bus.emit({
+            type: "move_completed",
+            from: result.from,
+            to: current.player.position,
+          });
+          bus.emit({
+            type: "win_screen",
+            lines: [...(level.winTextLines ?? [])],
+            moves: current.moveCounter,
+          });
+        } else if (result.type === "moved") {
           bus.emit({ type: "move_completed", from: result.from, to: result.to });
         } else if (result.type === "blocked") {
           bus.emit({
@@ -493,6 +531,7 @@ export function createEngineWorld(level: Level): EngineWorld {
   function restart(): void {
     current = deepClone(frozenInitial);
     session = createSession();
+    finished = false;
     start(); // emits state_changed (with HUD) then the intro lines
   }
 

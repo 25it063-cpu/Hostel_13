@@ -57,6 +57,15 @@ export function applyRoomTransition(
     );
   }
 
+  // Win exit: the game ends here; no room change (engine emits win_screen).
+  if (exit.winExit) {
+    return {
+      state,
+      entryPointName: "",
+      firstVisit: false,
+    };
+  }
+
   const targetRoom = level.rooms.find((r) => r.id === exit.targetRoom);
   if (!targetRoom) {
     throw new Error(

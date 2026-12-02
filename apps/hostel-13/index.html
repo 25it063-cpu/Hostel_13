@@ -176,6 +176,13 @@
         <span class="hint">Arrows or 1–4 to choose &nbsp;·&nbsp; Enter to submit &nbsp;·&nbsp; Esc to leave</span>
       </div>
 
+      <!-- Win screen: win text, moves, elapsed time; Enter restarts -->
+      <div id="win-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-label="You escaped">
+        <p id="win-text"></p>
+        <p id="win-stats"></p>
+        <span class="hint">Enter to play again</span>
+      </div>
+
       <!-- Aria-live region announcing important events (Requirement 8.7) -->
       <div id="announcer" class="visually-hidden" aria-live="polite"></div>
     </div>

@@ -39,6 +39,7 @@ export type WraithEvent =
   | { type: "move_blocked"; attempted: Tile; facing: Direction }
   | { type: "room_changed"; roomId: string; entryPoint: string; firstVisit: boolean }
   | { type: "state_changed"; hudText?: string }
+  | { type: "win_screen"; lines: string[]; moves: number }
   // engine-puzzles (Stage 2) — additive members:
   | { type: "dialog_text"; objectId: string; speaker?: string; text: string; lineIndex?: number; lineCount?: number }
   | { type: "dialog_advanced"; objectId: string; lineIndex: number }

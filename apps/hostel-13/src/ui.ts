@@ -16,7 +16,21 @@ import {
   isQuizArrowKey,
 } from "./quiz.js";
 
-export type OverlayKind = "dialog" | "inventory" | "keypad" | "quiz";
+export type OverlayKind = "dialog" | "inventory" | "keypad" | "quiz" | "win";
+
+/** Win screen content: win text, engine move count and app-clock time. */
+export interface WinContent {
+  lines: string[];
+  moves: number;
+  elapsedMs: number;
+}
+
+/** Format elapsed milliseconds as m:ss. */
+export function formatElapsed(ms: number): string {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  const s = total % 60;
+  return `${Math.floor(total / 60)}:${s < 10 ? "0" : ""}${s}`;
+}
 
 /** Content of the dialog box while it is open. */
 export interface DialogContent {
@@ -55,10 +69,16 @@ export interface AppUi {
   dialog: DialogContent | null;
   keypad: KeypadContent | null;
   quiz: QuizContent | null;
+  win?: WinContent | null;
 }
 
 export function createUi(): AppUi {
   return { overlay: null, dialog: null, keypad: null, quiz: null };
+}
+
+/** Show the win screen (replaces any other overlay). */
+export function openWin(ui: AppUi, content: WinContent): AppUi {
+  return { overlay: "win", dialog: null, keypad: null, quiz: null, win: content };
 }
 
 /** Open (or replace) the dialog box. Closes any other overlay. */
@@ -186,6 +206,11 @@ export function routeKey(
   }
 
   switch (ui.overlay) {
+    case "win": {
+      // Only Enter restarts; every other key is swallowed.
+      return key === "Enter" ? "consume" : "ignore";
+    }
+
     case "dialog": {
       if (key === "i" || key === "I" || key === "Escape") {
         return "consume";

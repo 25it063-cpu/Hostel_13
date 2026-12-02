@@ -15,6 +15,8 @@ import {
   closePuzzle,
   isOverlayOpen,
   routeKey,
+  openWin,
+  formatElapsed,
 } from "./ui.js";
 
 describe("app ui overlay state", () => {
@@ -208,5 +210,25 @@ describe("keypad and quiz overlay state", () => {
     ui = openDialog(ui, { text: "y" });
     expect(ui.overlay).toBe("dialog");
     expect(ui.quiz).toBeNull();
+  });
+});
+
+describe("win screen (Req 7.1, 7.3)", () => {
+  it("holds the win text, moves and elapsed time", () => {
+    const ui = openWin(createUi(), { lines: ["You got out."], moves: 42, elapsedMs: 125000 });
+    expect(ui.overlay).toBe("win");
+    expect(ui.win?.lines).toEqual(["You got out."]);
+    expect(ui.win?.moves).toBe(42);
+    expect(formatElapsed(ui.win!.elapsedMs)).toBe("2:05");
+  });
+
+  it("Enter restarts (consumed app-side); every other key is ignored", () => {
+    const ui = openWin(createUi(), { lines: [], moves: 0, elapsedMs: 0 });
+    expect(routeKey("Enter", ui)).toBe("consume");
+    for (const key of ["e", "w", "Escape", "i", " "]) {
+      expect(routeKey(key, ui)).toBe("ignore");
+    }
+    // main.ts handles the consumed Enter by resetting to createUi().
+    expect(isOverlayOpen(createUi())).toBe(false);
   });
 });

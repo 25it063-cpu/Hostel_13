@@ -100,6 +100,37 @@
         "chatSessionId": "sess_c7fe6071-f7a1-4ec5-936e-bf3669c846c6",
         "timestamp": 1796210539759
       }
+    ],
+    "3.1 Add the `win_screen` event, the finished state and the app-side timer": [
+      {
+        "executionId": "321ffccb-8e65-48ed-9039-4015ca7dbd36",
+        "chatSessionId": "sess_35d6ecc8-513f-40b5-888c-ab2bc709ad99",
+        "timestamp": 1796210701899
+      },
+      {
+        "executionId": "321ffccb-8e65-48ed-9039-4015ca7dbd36",
+        "chatSessionId": "sess_35d6ecc8-513f-40b5-888c-ab2bc709ad99",
+        "timestamp": 1796210796332
+      }
+    ],
+    "3.2 Write example tests for win and restart": [
+      {
+        "executionId": "321ffccb-8e65-48ed-9039-4015ca7dbd36",
+        "chatSessionId": "sess_35d6ecc8-513f-40b5-888c-ab2bc709ad99",
+        "timestamp": 1796210796805
+      },
+      {
+        "executionId": "321ffccb-8e65-48ed-9039-4015ca7dbd36",
+        "chatSessionId": "sess_35d6ecc8-513f-40b5-888c-ab2bc709ad99",
+        "timestamp": 1796210866942
+      }
+    ],
+    "3. Win condition, restart and win screen": [
+      {
+        "executionId": "321ffccb-8e65-48ed-9039-4015ca7dbd36",
+        "chatSessionId": "sess_35d6ecc8-513f-40b5-888c-ab2bc709ad99",
+        "timestamp": 1796210867081
+      }
     ]
   }
 }

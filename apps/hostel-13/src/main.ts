@@ -25,6 +25,8 @@ import {
   updateQuiz,
   closePuzzle,
   routeKey,
+  openWin,
+  formatElapsed,
 } from "./ui.js";
 import { handleKeypadKey } from "./keypad.js";
 import { handleQuizKey, clampQuizIndex } from "./quiz.js";
@@ -74,7 +76,13 @@ const quizMessageEl = document.getElementById("quiz-message")!;
 const quizPromptEl = document.getElementById("quiz-prompt")!;
 const quizOptionsEl = document.getElementById("quiz-options")!;
 const quizFeedbackEl = document.getElementById("quiz-feedback")!;
+const winEl = document.getElementById("win-overlay")!;
+const winTextEl = document.getElementById("win-text")!;
+const winStatsEl = document.getElementById("win-stats")!;
 const announcerEl = document.getElementById("announcer")!;
+
+// App clock: started on every game start/restart; never engine state, never saved.
+let clockStart = Date.now();
 
 function announce(text: string): void {
   // aria-live region announcing important events (Requirement 8.7).
@@ -132,6 +140,15 @@ function syncDom(): void {
     keypadEl.focus();
   } else {
     keypadEl.classList.add("hidden");
+  }
+
+  if (ui.overlay === "win" && ui.win) {
+    winTextEl.textContent = ui.win.lines.join(" ");
+    winStatsEl.textContent =
+      `Moves: ${ui.win.moves} · Time: ${formatElapsed(ui.win.elapsedMs)}`;
+    winEl.classList.remove("hidden");
+  } else {
+    winEl.classList.add("hidden");
   }
 
   if (ui.overlay === "quiz" && ui.quiz) {
@@ -194,6 +211,15 @@ engine.on((ev) => {
       if (count !== undefined && ev.lineIndex >= count) {
         ui = closeDialog(ui);
       }
+      break;
+    }
+
+    case "win_screen": {
+      const elapsedMs = Date.now() - clockStart;
+      ui = openWin(ui, { lines: ev.lines, moves: ev.moves, elapsedMs });
+      announce(
+        `${ev.lines.join(" ")} Moves: ${ev.moves}. Time: ${formatElapsed(elapsedMs)}. Press Enter to play again.`
+      );
       break;
     }
 
@@ -321,6 +347,14 @@ window.addEventListener("keydown", (e: KeyboardEvent) => {
   // route === "consume": the overlay handles the key app-side.
   e.preventDefault();
   const key = e.key;
+  if (ui.overlay === "win") {
+    // Enter restarts: reset the app clock, close the screen, restart engine.
+    clockStart = Date.now();
+    ui = createUi();
+    engine.restart();
+    syncDom();
+    return;
+  }
   if (key === "i" || key === "I") {
     engine.dispatch({ type: "open_inventory" });
     setUi(toggleInventory(ui));
