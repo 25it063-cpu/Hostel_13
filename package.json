@@ -8,7 +8,7 @@
   ],
   "scripts": {
     "test": "vitest run",
-    "validate-levels": "node scripts/validate-levels.js"
+    "validate-levels": "vite-node scripts/validate-levels.js"
   },
   "devDependencies": {
     "typescript": "5.4.5",

@@ -162,6 +162,37 @@
         "chatSessionId": "sess_ba707a09-5b25-4626-815b-e5ae7847f1b0",
         "timestamp": 1796211238315
       }
+    ],
+    "5.1 Update `scripts/validate-levels.js` and wire up `npm run validate-levels`": [
+      {
+        "executionId": "9c2ea6f2-d039-4ea3-ada5-8276df8a3d77",
+        "chatSessionId": "sess_c1dbcb99-cc18-4cf6-a1e4-5f70e06de914",
+        "timestamp": 1796212322219
+      },
+      {
+        "executionId": "9c2ea6f2-d039-4ea3-ada5-8276df8a3d77",
+        "chatSessionId": "sess_c1dbcb99-cc18-4cf6-a1e4-5f70e06de914",
+        "timestamp": 1796212363587
+      }
+    ],
+    "5.2 Write an example test for the script's exit behaviour": [
+      {
+        "executionId": "9c2ea6f2-d039-4ea3-ada5-8276df8a3d77",
+        "chatSessionId": "sess_c1dbcb99-cc18-4cf6-a1e4-5f70e06de914",
+        "timestamp": 1796212363989
+      },
+      {
+        "executionId": "9c2ea6f2-d039-4ea3-ada5-8276df8a3d77",
+        "chatSessionId": "sess_c1dbcb99-cc18-4cf6-a1e4-5f70e06de914",
+        "timestamp": 1796212412648
+      }
+    ],
+    "5. Level validation script": [
+      {
+        "executionId": "9c2ea6f2-d039-4ea3-ada5-8276df8a3d77",
+        "chatSessionId": "sess_c1dbcb99-cc18-4cf6-a1e4-5f70e06de914",
+        "timestamp": 1796212412773
+      }
     ]
   }
 }

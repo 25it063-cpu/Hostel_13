@@ -76,14 +76,14 @@ Implementation is in TypeScript, in `packages/wraith-engine` and `apps/hostel-13
     - Warns on over-long dialogue lines and over-long notes or terminals.
     - _Requirements: 1.4, 1.5, 10.7_
 
-- [ ] 5. Level validation script
-  - [ ] 5.1 Update `scripts/validate-levels.js` and wire up `npm run validate-levels`
+- [x] 5. Level validation script
+  - [x] 5.1 Update `scripts/validate-levels.js` and wire up `npm run validate-levels`
     - Make the script run the extended `validateLevel` on every real level, print each finding, and exit non-zero if any finding has severity error. Warnings do not fail the run.
     - Check that the root `package.json` has the `validate-levels` script. Add it if it is missing.
     - Run the script on `apps/hostel-13/src/levels/hostel-13.json`. Fix script problems only. Report level content errors to the user instead of editing the level.
     - _Requirements: 1.4_
 
-  - [ ] 5.2 Write an example test for the script's exit behaviour
+  - [x] 5.2 Write an example test for the script's exit behaviour
     - Test that an invalid inline level gives a non-zero exit code and a valid one gives zero.
     - _Requirements: 1.4_
 
