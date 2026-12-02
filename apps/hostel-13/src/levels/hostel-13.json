@@ -5,9 +5,9 @@
     "row": 5
   },
   "introLines": [
-    "You arrive at Hostel 13 to check in.",
-    "The entrance seals behind you with a polite beep.",
-    "A sign reads: CHECKOUT IS NOT AN OPTION. Please enjoy your stay."
+    "You arrive at Hostel 13 to check in. The door seals behind you. Politely.",
+    "The sign says CHECKOUT IS NOT AN OPTION. Warden Byte says you need two clearance numbers to leave.",
+    "Read notes and terminals for clues. Talk to Byte for hints. WASD to move, E to interact."
   ],
   "winTextLines": [
     "CHECKOUT COMPLETE. REQUEST 1: PROCESSED.",
@@ -31,7 +31,7 @@
           "set": true
         }
       ],
-      "text": "Answer the Checkout Gate honestly."
+      "text": "Answer the Gate: whose request is oldest?"
     },
     {
       "conditions": [
@@ -40,7 +40,7 @@
           "set": true
         }
       ],
-      "text": "Reread the Final Records Note."
+      "text": "Reread the Final Records Note. It has changed."
     },
     {
       "conditions": [
@@ -49,7 +49,7 @@
           "unlocked": true
         }
       ],
-      "text": "Explore the Final Checkout Chamber."
+      "text": "Final room: read the terminal, then the note."
     },
     {
       "conditions": [
@@ -62,7 +62,59 @@
           "set": true
         }
       ],
-      "text": "Enter the north door code in the lobby."
+      "text": "North door: Archive number, then Maintenance's."
+    },
+    {
+      "conditions": [
+        {
+          "flag": "archive_clearance_read",
+          "set": true
+        },
+        {
+          "lock": "door_bay",
+          "unlocked": true
+        }
+      ],
+      "text": "Read the slip inside the Clearance Bay."
+    },
+    {
+      "conditions": [
+        {
+          "flag": "archive_clearance_read",
+          "set": true
+        },
+        {
+          "item": "item_fuse",
+          "carried": true
+        }
+      ],
+      "text": "Use the Spare Fuse on the Clearance Bay."
+    },
+    {
+      "conditions": [
+        {
+          "flag": "archive_clearance_read",
+          "set": true
+        },
+        {
+          "lock": "door_cabinet",
+          "unlocked": true
+        }
+      ],
+      "text": "Take the Spare Fuse from the open cabinet."
+    },
+    {
+      "conditions": [
+        {
+          "flag": "archive_clearance_read",
+          "set": true
+        },
+        {
+          "lock": "door_maint",
+          "unlocked": true
+        }
+      ],
+      "text": "Open the Parts Cabinet. Check the repair ticket."
     },
     {
       "conditions": [
@@ -71,7 +123,33 @@
           "set": true
         }
       ],
-      "text": "Get the Maintenance clearance."
+      "text": "Archive done. Next: Maintenance (east door)."
+    },
+    {
+      "conditions": [
+        {
+          "flag": "maint_clearance_read",
+          "set": true
+        },
+        {
+          "lock": "door_vault",
+          "unlocked": true
+        }
+      ],
+      "text": "Read the clearance slip inside the vault."
+    },
+    {
+      "conditions": [
+        {
+          "flag": "maint_clearance_read",
+          "set": true
+        },
+        {
+          "lock": "door_archive",
+          "unlocked": true
+        }
+      ],
+      "text": "Open the vault. Terminal + torn page = answer."
     },
     {
       "conditions": [
@@ -80,10 +158,82 @@
           "set": true
         }
       ],
-      "text": "Get the Archive clearance."
+      "text": "Maintenance done. Next: Archive (west door)."
     },
     {
-      "text": "Get both clearances. Talk to the warden."
+      "conditions": [
+        {
+          "lock": "door_bay",
+          "unlocked": true
+        }
+      ],
+      "text": "Read the slip inside the Clearance Bay."
+    },
+    {
+      "conditions": [
+        {
+          "lock": "door_vault",
+          "unlocked": true
+        }
+      ],
+      "text": "Read the clearance slip inside the vault."
+    },
+    {
+      "conditions": [
+        {
+          "item": "item_fuse",
+          "carried": true
+        }
+      ],
+      "text": "Use the Spare Fuse on the Clearance Bay."
+    },
+    {
+      "conditions": [
+        {
+          "lock": "door_cabinet",
+          "unlocked": true
+        }
+      ],
+      "text": "Take the Spare Fuse from the open cabinet."
+    },
+    {
+      "conditions": [
+        {
+          "lock": "door_maint",
+          "unlocked": true
+        }
+      ],
+      "text": "Maintenance: read the terminal and repair ticket."
+    },
+    {
+      "conditions": [
+        {
+          "lock": "door_archive",
+          "unlocked": true
+        }
+      ],
+      "text": "Archive: read the terminal and torn page."
+    },
+    {
+      "conditions": [
+        {
+          "item": "item_id_card",
+          "carried": true
+        }
+      ],
+      "text": "Use the Dusty ID Card on the west door."
+    },
+    {
+      "conditions": [
+        {
+          "flag": "byte_met_reception",
+          "set": true
+        }
+      ],
+      "text": "Grab the ID card. Read the Reception Terminal."
+    },
+    {
+      "text": "Talk to Warden Byte at the top of the lobby."
     }
   ],
   "rooms": [
@@ -255,8 +405,10 @@
                 }
               ],
               "text": [
-                "Welcome to Hostel 13. Your stay may be permanent. Please don't complain.",
-                "Checkout needs two clearances. I don't make the rules. Actually, I wrote them."
+                "Welcome to Hostel 13. I'm Warden Byte. Checkout has been offline for 13 years.",
+                "To leave, you need two clearance numbers: one from the Archive, one from Maintenance.",
+                "Read every note and terminal. I'd help more, but I wrote the rules.",
+                "Talk to me when you're stuck. I'll complain, then help."
               ],
               "setFlags": [
                 "byte_met_reception"
@@ -270,7 +422,8 @@
                 }
               ],
               "text": [
-                "North door's open. Enter the final room. Try not to read too closely."
+                "North door's open. Final room. Read the terminal there first, then the note.",
+                "Try not to read too closely."
               ]
             },
             {
@@ -285,7 +438,32 @@
                 }
               ],
               "text": [
-                "Both numbers? Incredible. Archive digits first, Maintenance digits second. Try the north door."
+                "Both numbers? Incredible. Enter them on the north door: Archive first, Maintenance second.",
+                "Four digits. Don't make it weird."
+              ]
+            },
+            {
+              "conditions": [
+                {
+                  "flag": "archive_clearance_read",
+                  "set": true
+                }
+              ],
+              "text": [
+                "Archive done. Impressive. Now Maintenance: the east door runs a robot check.",
+                "The Reception Terminal has the answer. Don't guess like a robot."
+              ]
+            },
+            {
+              "conditions": [
+                {
+                  "flag": "maint_clearance_read",
+                  "set": true
+                }
+              ],
+              "text": [
+                "Maintenance done. Now the Archive. The west door wants an ID card.",
+                "There's a dusty one in the top-left corner. Don't ask whose it is."
               ]
             },
             {
@@ -296,14 +474,14 @@
                 }
               ],
               "text": [
-                "Resident 013's card. How odd. The west door's reader should accept it.",
-                "Archive or Lab first? Your choice. I'll pretend to care."
+                "Resident 013's card. How odd. The west door reader should accept it.",
+                "The Archive has a ghost called Echo. Be gentle. He's lost an essay."
               ]
             },
             {
               "text": [
-                "The ID tray near the west wall holds a dusty card. Try it on the west door.",
-                "The east door runs a robot check. Read the Reception Terminal first."
+                "Start with the Reception Terminal. It answers the east door's robot check.",
+                "Then grab the dusty ID card in the top-left corner and try the west door."
               ]
             }
           ]
@@ -317,7 +495,7 @@
           },
           "variants": [
             {
-              "text": "HOSTEL 13 CHECKOUT SYSTEM: OFFLINE FOR 13 YEARS. Required: Archive clearance, Maintenance clearance and final identity check. Clearance numbers open the north door."
+              "text": "CHECKOUT SYSTEM: OFFLINE FOR 13 YEARS. Needed: Archive clearance, Maintenance clearance, final identity check. Archive: west door, ID card. Maintenance: east door, robot check. Clearance numbers open the north door."
             }
           ]
         },
@@ -330,7 +508,7 @@
           },
           "variants": [
             {
-              "text": "Welcome to Hostel 13. Checkout opens after all pending formalities are completed. Complaints will be ignored, filed, then ignored again."
+              "text": "Welcome to Hostel 13. Checkout opens after all pending formalities are completed. Complaints will be ignored, filed, then ignored again. Formalities: see the Reception Terminal."
             }
           ]
         },
@@ -342,7 +520,7 @@
             "row": 2
           },
           "name": "Dusty ID Card",
-          "description": "A scuffed student ID. The photo is blurry. The name is rubbed out."
+          "description": "A scuffed student ID. The name is rubbed out. The Archive door reader might like it."
         },
         {
           "id": "note_student_notice",
@@ -370,7 +548,7 @@
             "type": "item",
             "requiredItemId": "item_id_card",
             "consumed": false,
-            "lockedMessage": "The reader blinks red. It wants an ID card.",
+            "lockedMessage": "The reader blinks red. It wants an ID card. Try the top-left corner.",
             "lockedSpeaker": "Archive Door"
           }
         },
@@ -394,9 +572,9 @@
             ],
             "correctIndex": 1,
             "hint": "The Reception Terminal shows the offline timer.",
-            "lockedMessage": "The door demands a robot check.",
+            "lockedMessage": "The door demands a robot check. The Reception Terminal knows the answer.",
             "lockedSpeaker": "Maintenance Door",
-            "wrongMessage": "Beep. Robots guess. Try again.",
+            "wrongMessage": "Beep. Wrong. Only a robot would guess. Read the terminal.",
             "wrongSpeaker": "Maintenance Door",
             "answerSourceIds": [
               "terminal_reception"
@@ -415,9 +593,9 @@
           "lock": {
             "type": "code",
             "correctCode": "0741",
-            "lockedMessage": "Already leaving? Ambitious. Two clearances. One final room. Zero shortcuts.",
+            "lockedMessage": "Already leaving? Ambitious. Enter four digits: Archive number, then Maintenance number.",
             "lockedSpeaker": "Warden Byte",
-            "wrongMessage": "The door buzzes rudely. Wrong code.",
+            "wrongMessage": "The door buzzes rudely. Wrong code. Archive digits first, Maintenance second.",
             "wrongSpeaker": "Final Door",
             "answerSourceIds": [
               "note_archive_slip",
@@ -669,7 +847,7 @@
               ],
               "text": [
                 "The beanbag! Thirteen years late, but not my worst grade.",
-                "Stamp me present on your way out. The slip is in the vault."
+                "Read the notes in the vault. The slip has your Archive number."
               ]
             },
             {
@@ -681,7 +859,9 @@
               ],
               "text": [
                 "Hello? Have you seen my essay? I hid it. Somewhere. It's due tonight.",
-                "I'm Resident 07. Or the part of me that remembers being him."
+                "I'm Resident 07. Or the part of me that remembers being him.",
+                "Read my playback terminal and the torn page. They'll jog my memory.",
+                "Then tell the vault door where I hid it. It's the big one in the middle."
               ],
               "setFlags": [
                 "echo_met"
@@ -689,9 +869,8 @@
             },
             {
               "text": [
-                "The Playback Terminal replays my memory. Mostly. It skips the useful bits.",
-                "My hiding list is on the torn page. A coffee stain ate the ending.",
-                "Work it out. The terminal rules out two spots, the page rules out one.",
+                "The Playback Terminal rules out two hiding spots. The torn page rules out one more.",
+                "Pick the spot that's left. Then tell the vault in the middle.",
                 "The vault only opens for the right memory."
               ]
             }
@@ -706,7 +885,7 @@
           },
           "variants": [
             {
-              "text": "MEMORY PLAYBACK, 62% intact: '...hid the essay where nobody studies. Not the desk. Not the shelf. Somewhere comfy, sort of...' RECORD ENDS. SADLY."
+              "text": "MEMORY PLAYBACK, 62% intact: '...hid the essay where nobody studies. Not the desk. Not the shelf. Somewhere comfy, sort of...' RECORD ENDS. SADLY. The torn page may help."
             }
           ]
         },
@@ -719,7 +898,7 @@
           },
           "variants": [
             {
-              "text": "Hiding-spot list. Window ledge: too sunny, paper curls. Desk: too obvious. Shelf: too tidy. Beanbag: coffee stain covers the rest."
+              "text": "ECHO'S HIDING LIST. Window ledge: too sunny, paper curls. Desk: too obvious. Shelf: too tidy. Beanbag: coffee stain covers the rest."
             }
           ]
         },
@@ -741,9 +920,9 @@
             ],
             "correctIndex": 1,
             "hint": "The terminal rules out two spots. The torn page rules out one.",
-            "lockedMessage": "The vault only opens for the right memory.",
+            "lockedMessage": "The vault only opens for the right memory. Check the terminal and the torn page.",
             "lockedSpeaker": "Memory Vault",
-            "wrongMessage": "That doesn't feel right. My memory twitches. Try again.",
+            "wrongMessage": "Nope. I'd remember sitting there. Check the terminal and the torn page.",
             "wrongSpeaker": "Echo",
             "answerSourceIds": [
               "terminal_playback",
@@ -760,7 +939,7 @@
           },
           "variants": [
             {
-              "text": "ARCHIVE CLEARANCE GRANTED. Resident 07 present. Essay recovered. Clearance number: 07. Please keep this number. The Final Door will ask nicely, then rudely.",
+              "text": "ARCHIVE CLEARANCE GRANTED. Resident 07 present. Essay recovered. Archive number: 07. Remember it. The north door in the lobby wants Archive first, Maintenance second.",
               "setFlags": [
                 "archive_clearance_read"
               ]
@@ -809,6 +988,9 @@
       "entryText": [
         {
           "text": "Rows of glowing columns hum with forgotten records."
+        },
+        {
+          "text": "Goal: open the vault in the middle. Start with the ghost, Echo."
         }
       ]
     },
@@ -1006,7 +1188,8 @@
                 }
               ],
               "text": [
-                "Maintenance Lab. Please touch nothing labelled DO NOT TOUCH. Especially the fuse slot."
+                "Maintenance Lab. Touch nothing labelled DO NOT TOUCH. Especially the fuse slot.",
+                "The terminal says what's broken. The repair ticket has the cabinet code."
               ],
               "setFlags": [
                 "byte_met_lab"
@@ -1020,7 +1203,19 @@
                 }
               ],
               "text": [
-                "Power restored. Lights flicker less. Someone actually completed an assigned task."
+                "Power restored. Lights flicker less. Someone actually completed an assigned task.",
+                "Remember your number. The lobby's north door wants it."
+              ]
+            },
+            {
+              "conditions": [
+                {
+                  "lock": "door_bay",
+                  "unlocked": true
+                }
+              ],
+              "text": [
+                "The Clearance Bay has power. Read the slip inside. Don't be dramatic."
               ]
             },
             {
@@ -1031,13 +1226,24 @@
                 }
               ],
               "text": [
-                "A spare fuse! Now find something hungry for one."
+                "A spare fuse! The Clearance Bay in the top wall is hungry for one."
+              ]
+            },
+            {
+              "conditions": [
+                {
+                  "lock": "door_cabinet",
+                  "unlocked": true
+                }
+              ],
+              "text": [
+                "The cabinet's open. The Spare Fuse is inside. Take it. I'm not allowed."
               ]
             },
             {
               "text": [
                 "The terminal diagnoses. The ticket confesses. Neither is helpful alone.",
-                "The cabinet loves numbers. Backwards ones, apparently."
+                "The cabinet code is the ticket's attempt number, backwards. Maths, but spooky."
               ]
             }
           ]
@@ -1051,7 +1257,7 @@
           },
           "variants": [
             {
-              "text": "DIAGNOSTIC: Clearance Bay has no power. Replace the burnt fuse. A spare is stored in the Parts Cabinet. Cabinet code: see latest repair ticket. Please do not ask the terminal how it feels."
+              "text": "DIAGNOSTIC: Clearance Bay (top wall) has no power. Replace the burnt fuse. A spare is in the Parts Cabinet. Cabinet code: see the repair ticket. Please do not ask the terminal how it feels."
             }
           ]
         },
@@ -1078,9 +1284,9 @@
           "lock": {
             "type": "code",
             "correctCode": "74",
-            "lockedMessage": "The cabinet has a two-digit keypad.",
+            "lockedMessage": "The cabinet has a two-digit keypad. The repair ticket has the clue.",
             "lockedSpeaker": "Parts Cabinet",
-            "wrongMessage": "The cabinet refuses. Check the repair ticket.",
+            "wrongMessage": "The cabinet refuses. Two digits. Backwards. The repair ticket knows.",
             "wrongSpeaker": "Parts Cabinet",
             "answerSourceIds": [
               "note_repair_ticket"
@@ -1095,7 +1301,7 @@
             "row": 3
           },
           "name": "Spare Fuse",
-          "description": "A small glass fuse. Still warm, somehow."
+          "description": "A small glass fuse. Still warm, somehow. The Clearance Bay needs power."
         },
         {
           "id": "door_bay",
@@ -1108,7 +1314,7 @@
             "type": "item",
             "requiredItemId": "item_fuse",
             "consumed": false,
-            "lockedMessage": "No power. A fuse might help.",
+            "lockedMessage": "No power. A fuse might help. Try the Parts Cabinet.",
             "lockedSpeaker": "Clearance Bay"
           }
         },
@@ -1121,7 +1327,7 @@
           },
           "variants": [
             {
-              "text": "MAINTENANCE CLEARANCE GRANTED. Fuse installed. Lights flickering less. Clearance number: 41. Keep this number safe. The Final Door judges everyone.",
+              "text": "MAINTENANCE CLEARANCE GRANTED. Fuse installed. Lights flickering less. Maintenance number: 41. Remember it. The north door in the lobby wants Archive first, Maintenance second.",
               "setFlags": [
                 "maint_clearance_read"
               ]
@@ -1151,6 +1357,9 @@
       "entryText": [
         {
           "text": "Sparks fizz. Something here was definitely repaired badly."
+        },
+        {
+          "text": "Goal: power up the Clearance Bay in the top wall."
         }
       ]
     },
@@ -1335,9 +1544,9 @@
             ],
             "correctIndex": 2,
             "hint": "Reread the Final Records Note after using the Checkout Terminal. Oldest request wins.",
-            "lockedMessage": "The gate waits for an honest answer.",
+            "lockedMessage": "The gate waits for an honest answer. The terminal and the note know whose request is oldest.",
             "lockedSpeaker": "Checkout Gate",
-            "wrongMessage": "The gate sighs. Check the records, then try again.",
+            "wrongMessage": "The gate sighs. Honesty, please. Read the terminal, then the note again.",
             "wrongSpeaker": "Checkout Gate",
             "answerSourceIds": [
               "note_final_records",
@@ -1391,7 +1600,7 @@
               "text": [
                 "Well, this is awkward.",
                 "I was hoping you wouldn't reach this room.",
-                "That terminal is nosy. Ask it."
+                "Read the terminal on the left. It's nosy. Then the note on the right."
               ],
               "setFlags": [
                 "byte_met_final"
@@ -1411,7 +1620,7 @@
             },
             {
               "text": [
-                "That terminal is nosy. Ask it."
+                "Read the Checkout Terminal first. It's nosy. Then the note beside me."
               ]
             }
           ]
@@ -1489,6 +1698,9 @@
       "entryText": [
         {
           "text": "Old hostel memories flicker across the walls like bad reception."
+        },
+        {
+          "text": "Read the terminal on the left. Then the note on the right."
         }
       ]
     }

@@ -31,6 +31,7 @@ import {
 import { handleKeypadKey } from "./keypad.js";
 import { handleQuizKey, clampQuizIndex } from "./quiz.js";
 import { handlePauseKey, PAUSE_OPTIONS } from "./pause.js";
+import { initAudio } from "./audio.js";
 
 // --- Canvas setup ---
 const canvas = document.getElementById("game") as HTMLCanvasElement | null;
@@ -190,7 +191,8 @@ function redraw(): void {
     level,
     pauseSelected === null
       ? null
-      : { options: PAUSE_OPTIONS, selected: pauseSelected }
+      : { options: PAUSE_OPTIONS, selected: pauseSelected },
+    ui.overlay === "dialog" ? ui.dialog : null
   );
 }
 
@@ -469,6 +471,7 @@ window.addEventListener("keydown", (e: KeyboardEvent) => {
   }
 });
 
+initAudio(announce);
 // --- Initial draw + resize ---
 window.addEventListener("resize", resizeCanvas);
 resizeCanvas();

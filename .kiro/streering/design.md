@@ -98,7 +98,6 @@ Respect `prefers-reduced-motion` by disabling motion-heavy effects.
 
 ## Design restrictions
 
-- Do not introduce external image or audio assets.
 - Do not use app-specific colours inside the engine.
 - Do not sacrifice readability for visual effects.
 - Do not implement visual polish during the initial engine stages.

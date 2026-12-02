@@ -103,6 +103,116 @@ function drawSprite(
   ctx.restore();
   return true;
 }
+// --- Laugh variant (renderer only) ---
+const LAUGH_MS = 600;
+const LAUGH_RE = /[!?]|\b(?:ha(?:ha)*|hah|heh(?:eh)*|hehe|lol)\b/i;
+let laughLineKey: string | null = null;
+let laughId: string | null = null;
+let laughUntil = 0;
+
+export interface DialogView {
+  speaker?: string;
+  text: string;
+  lineIndex?: number;
+}
+
+/** Variant url if it loaded, otherwise the normal sprite. */
+function variantUrl(id: string, variant: "laugh" | null): string {
+  if (variant) {
+    const v = getImage(`/characters/${id}-${variant}.png`);
+    if (v.ok && v.img.naturalWidth > 0) return `/characters/${id}-${variant}.png`;
+  }
+  return `/characters/${id}-normal.png`;
+}
+
+/** Start a laugh swap once per dialog line, for the matching ghost. */
+function updateLaugh(dialog: DialogView | null | undefined, now: number): void {
+  if (!dialog) {
+    laughLineKey = null;
+    return;
+  }
+  const key = `${dialog.speaker ?? ""}|${dialog.lineIndex ?? 0}|${dialog.text}`;
+  if (key === laughLineKey) return;
+  laughLineKey = key;
+  const speaker = (dialog.speaker ?? "").toLowerCase();
+  const id = ["byte", "echo"].find((n) => speaker.includes(n)) ?? null;
+  if (id && LAUGH_RE.test(dialog.text)) {
+    laughId = id;
+    laughUntil = now + LAUGH_MS;
+  }
+}
+
+// --- Dialog portrait (small canvas inside the #dialog box) ---
+// Head-and-shoulders crop per character, as fractions of the image width.
+const PORTRAIT_CROP: Record<string, { x: number; y: number; s: number }> = {
+  byte: { x: 0.2, y: 0.01, s: 0.57 },
+  echo: { x: 0.18, y: 0, s: 0.63 },
+};
+let portraitCanvas: HTMLCanvasElement | null = null;
+
+function clearPortrait(box: HTMLElement): void {
+  if (portraitCanvas) portraitCanvas.style.display = "none";
+  box.style.paddingLeft = "";
+  box.style.minHeight = "";
+}
+
+function drawDialogPortrait(
+  dialog: DialogView | null | undefined,
+  now: number,
+  motion: boolean,
+  cssW: number,
+  cssH: number,
+  dpr: number
+): void {
+  const box = document.getElementById("dialog");
+  if (!box) return;
+  const id = ["byte", "echo"].find(
+    (n) => (dialog?.speaker ?? "").toLowerCase() === n
+  );
+  const crop = id ? PORTRAIT_CROP[id] : undefined;
+  if (!dialog || !id || !crop) return clearPortrait(box);
+
+  const laughing = motion && laughId === id && now < laughUntil;
+  const spr = getImage(variantUrl(id, laughing ? "laugh" : null));
+  if (!spr.ok || spr.img.naturalWidth <= 0) return clearPortrait(box);
+
+  // Scale with the window (same base as the box's own font size).
+  const fs = Math.max(11, 0.014 * Math.min(cssW, cssH));
+  const size = Math.round(
+    Math.min(Math.max(56, 0.16 * Math.min(cssW, cssH)), cssW * 0.3, 160)
+  );
+  if (!portraitCanvas) {
+    portraitCanvas = document.createElement("canvas");
+    portraitCanvas.setAttribute("aria-hidden", "true");
+    portraitCanvas.style.position = "absolute";
+    box.appendChild(portraitCanvas);
+  }
+  const pc = portraitCanvas;
+  pc.style.display = "block";
+  pc.style.left = `${fs}px`;
+  pc.style.top = `${0.8 * fs}px`;
+  pc.style.width = `${size}px`;
+  pc.style.height = `${size}px`;
+  box.style.paddingLeft = `${fs * 2 + size}px`;
+  box.style.minHeight = `${size}px`;
+  const px = Math.round(size * dpr);
+  if (pc.width !== px) {
+    pc.width = px;
+    pc.height = px;
+  }
+  const g = pc.getContext("2d");
+  if (!g) return clearPortrait(box);
+  const nw = spr.img.naturalWidth;
+  const side = crop.s * nw;
+  g.clearRect(0, 0, px, px);
+  g.fillStyle = "#0a1a2a";
+  g.fillRect(0, 0, px, px);
+  g.drawImage(spr.img, crop.x * nw, crop.y * nw, side, side, 0, 0, px, px);
+  g.strokeStyle = "#00f0ff";
+  g.lineWidth = Math.max(2, 2 * dpr);
+  g.strokeRect(g.lineWidth / 2, g.lineWidth / 2, px - g.lineWidth, px - g.lineWidth);
+}
+
 export interface PauseMenuView {
   options: readonly string[];
   selected: number;
@@ -167,7 +277,8 @@ export function drawRoom(
   ctx: CanvasRenderingContext2D,
   state: GameState,
   level: Level,
-  pauseMenu?: PauseMenuView | null
+  pauseMenu?: PauseMenuView | null,
+  dialog?: DialogView | null
 ): void {
   const room: Room = level.rooms.find((r) => r.id === state.currentRoomId)!;
 
@@ -184,7 +295,7 @@ export function drawRoom(
   const W = room.width * cell;
   const H = room.height * cell;
   ctx.translate(ox, oy);
-  lastDraw = () => drawRoom(ctx, state, level, pauseMenu);
+  lastDraw = () => drawRoom(ctx, state, level, pauseMenu, dialog);
 
   // --- background (covers the full window, not just the room) ---
   ctx.fillStyle = "#07060d";
@@ -235,6 +346,7 @@ export function drawRoom(
   // --- animation clock / player slide (renderer only) ---
   const now = performance.now();
   const motion = !reducedMotion();
+  if (motion) updateLaugh(dialog, now);
   const pos = state.player.position;
   if (slideRoomId !== room.id || !slideTarget) {
     slideFrom = { col: pos.col, row: pos.row };
@@ -273,7 +385,7 @@ export function drawRoom(
       if (id === "byte" || id === "echo") {
         const phase = (obj.position.col * 7 + obj.position.row * 13) % 6;
         if (
-          drawSprite(ctx, `/characters/${id}-normal.png`, x, tileY + cell, cell, floatOffset(now, cell, phase), false)
+          drawSprite(ctx, variantUrl(id, !motion ? null : laughId === id && now < laughUntil ? "laugh" : null), x, tileY + cell, cell, floatOffset(now, cell, phase), false)
         ) {
           continue;
         }
@@ -388,7 +500,7 @@ export function drawRoom(
   const px = drawCol * cell + cell / 2;
   const py = drawRow * cell + cell / 2;
   const playerDrawn = drawSprite(
-    ctx, "/characters/player-normal.png", px, drawRow * cell + cell, cell,
+    ctx, variantUrl("player", null), px, drawRow * cell + cell, cell,
     floatOffset(now, cell, 0), facingLeft
   );
   if (!playerDrawn) {
@@ -409,6 +521,8 @@ export function drawRoom(
   ctx.fillStyle = "rgba(0,240,255,0.6)";
   ctx.fillText(room.id.replace(/_/g, " ").toUpperCase(), 8, 20);
   ctx.restore();
+
+  drawDialogPortrait(dialog, now, motion, cssW, cssH, dpr);
 
   if (pauseMenu) drawPauseMenu(ctx, pauseMenu, ox, oy, cssW, cssH);
 }
