@@ -1,20 +1,47 @@
 {
   "startRoom": "lobby",
   "startPosition": {
-    "col": 4,
-    "row": 4
+    "col": 5,
+    "row": 5
   },
   "introLines": [
-    "02:47 AM. You check into Hostel 13 because it costs Rs 299 a night. That should have been a clue.",
-    "The front door locks behind you. The Wi-Fi is named FreeWiFi_NotAGhost. It is a ghost.",
-    "Find a way out. Preferably before check-out. Or breakfast."
+    "You arrive at Hostel 13 to check in.",
+    "The entrance seals behind you with a polite beep.",
+    "A sign reads: CHECKOUT IS NOT AN OPTION. Please enjoy your stay."
   ],
   "winTextLines": [
-    "You step onto the roof. Dawn is breaking. Your phone buzzes: five bars.",
-    "Byte waves goodbye. Somehow the router stays on. Somehow the ghost stays too.",
-    "Hostel 13 will not be reviewed kindly. Check-out: complete."
+    "CHECKOUT COMPLETE. REQUEST 1: PROCESSED.",
+    "WARDEN BYTE HAS LEFT THE BUILDING. SO HAVE YOU.",
+    "THANK YOU FOR STAYING. PLEASE NEVER RETURN."
   ],
   "hudObjectives": [
+    {
+      "conditions": [
+        {
+          "lock": "door_gate",
+          "unlocked": true
+        }
+      ],
+      "text": "Step through the Checkout Gate."
+    },
+    {
+      "conditions": [
+        {
+          "flag": "note_v2_read",
+          "set": true
+        }
+      ],
+      "text": "Answer the Checkout Gate honestly."
+    },
+    {
+      "conditions": [
+        {
+          "flag": "terminal_read",
+          "set": true
+        }
+      ],
+      "text": "Reread the Final Records Note."
+    },
     {
       "conditions": [
         {
@@ -22,132 +49,103 @@
           "unlocked": true
         }
       ],
-      "text": "Go through the Final Door to the rooftop."
+      "text": "Explore the Final Checkout Chamber."
     },
     {
       "conditions": [
         {
-          "lock": "door_vault",
-          "unlocked": true
-        }
-      ],
-      "text": "Read the vault note, then answer the Final Door."
-    },
-    {
-      "conditions": [
+          "flag": "archive_clearance_read",
+          "set": true
+        },
         {
-          "lock": "door_cabinet",
-          "unlocked": true
-        }
-      ],
-      "text": "Read the log. Enter the code at the Memory Vault in the Server Closet."
-    },
-    {
-      "conditions": [
-        {
-          "item": "key_cabinet",
-          "carried": true
-        }
-      ],
-      "text": "Open the Parts Cabinet in the Common Room."
-    },
-    {
-      "conditions": [
-        {
-          "flag": "byte_met",
+          "flag": "maint_clearance_read",
           "set": true
         }
       ],
-      "text": "Find a key in the Common Room."
+      "text": "Enter the north door code in the lobby."
     },
     {
-      "text": "Talk to Byte, the ghost in the lobby."
+      "conditions": [
+        {
+          "flag": "archive_clearance_read",
+          "set": true
+        }
+      ],
+      "text": "Get the Maintenance clearance."
+    },
+    {
+      "conditions": [
+        {
+          "flag": "maint_clearance_read",
+          "set": true
+        }
+      ],
+      "text": "Get the Archive clearance."
+    },
+    {
+      "text": "Get both clearances. Talk to the warden."
     }
   ],
   "rooms": [
     {
       "id": "lobby",
-      "width": 9,
-      "height": 7,
+      "width": 12,
+      "height": 8,
       "walls": [
         {
           "col": 0,
           "row": 0
         },
         {
-          "col": 0,
-          "row": 6
-        },
-        {
           "col": 1,
           "row": 0
-        },
-        {
-          "col": 1,
-          "row": 6
         },
         {
           "col": 2,
           "row": 0
         },
         {
-          "col": 2,
-          "row": 6
-        },
-        {
           "col": 3,
           "row": 0
-        },
-        {
-          "col": 3,
-          "row": 6
         },
         {
           "col": 4,
           "row": 0
         },
         {
-          "col": 4,
-          "row": 6
-        },
-        {
           "col": 5,
           "row": 0
-        },
-        {
-          "col": 5,
-          "row": 6
         },
         {
           "col": 6,
           "row": 0
         },
         {
-          "col": 6,
-          "row": 6
-        },
-        {
           "col": 7,
           "row": 0
-        },
-        {
-          "col": 7,
-          "row": 6
         },
         {
           "col": 8,
           "row": 0
         },
         {
-          "col": 8,
-          "row": 6
+          "col": 9,
+          "row": 0
+        },
+        {
+          "col": 10,
+          "row": 0
+        },
+        {
+          "col": 11,
+          "row": 0
         },
         {
           "col": 0,
           "row": 1
         },
         {
-          "col": 8,
+          "col": 11,
           "row": 1
         },
         {
@@ -155,7 +153,7 @@
           "row": 2
         },
         {
-          "col": 8,
+          "col": 11,
           "row": 2
         },
         {
@@ -163,7 +161,7 @@
           "row": 3
         },
         {
-          "col": 8,
+          "col": 11,
           "row": 3
         },
         {
@@ -171,7 +169,7 @@
           "row": 4
         },
         {
-          "col": 8,
+          "col": 11,
           "row": 4
         },
         {
@@ -179,34 +177,487 @@
           "row": 5
         },
         {
-          "col": 8,
+          "col": 11,
           "row": 5
+        },
+        {
+          "col": 0,
+          "row": 6
+        },
+        {
+          "col": 11,
+          "row": 6
+        },
+        {
+          "col": 0,
+          "row": 7
+        },
+        {
+          "col": 1,
+          "row": 7
+        },
+        {
+          "col": 2,
+          "row": 7
+        },
+        {
+          "col": 3,
+          "row": 7
+        },
+        {
+          "col": 4,
+          "row": 7
+        },
+        {
+          "col": 5,
+          "row": 7
+        },
+        {
+          "col": 6,
+          "row": 7
+        },
+        {
+          "col": 7,
+          "row": 7
+        },
+        {
+          "col": 8,
+          "row": 7
+        },
+        {
+          "col": 9,
+          "row": 7
+        },
+        {
+          "col": 10,
+          "row": 7
+        },
+        {
+          "col": 11,
+          "row": 7
         }
       ],
       "objects": [
         {
-          "id": "byte_lobby",
+          "id": "byte_reception",
           "type": "ghost",
           "position": {
-            "col": 2,
-            "row": 2
+            "col": 7,
+            "row": 1
           },
           "characterId": "byte",
           "variants": [
             {
               "conditions": [
                 {
-                  "flag": "byte_met",
+                  "flag": "byte_met_reception",
                   "set": false
                 }
               ],
               "text": [
-                "Hello! I am Byte, the hostel ghost. Also the Wi-Fi. Mostly the Wi-Fi.",
-                "Do not panic. Panicking only makes the lights flicker faster.",
-                "Start in the Common Room. Something shiny is lying on the floor."
+                "Welcome to Hostel 13. Your stay may be permanent. Please don't complain.",
+                "Checkout needs two clearances. I don't make the rules. Actually, I wrote them."
               ],
               "setFlags": [
-                "byte_met"
+                "byte_met_reception"
+              ]
+            },
+            {
+              "conditions": [
+                {
+                  "lock": "door_final",
+                  "unlocked": true
+                }
+              ],
+              "text": [
+                "North door's open. Enter the final room. Try not to read too closely."
+              ]
+            },
+            {
+              "conditions": [
+                {
+                  "flag": "archive_clearance_read",
+                  "set": true
+                },
+                {
+                  "flag": "maint_clearance_read",
+                  "set": true
+                }
+              ],
+              "text": [
+                "Both numbers? Incredible. Archive digits first, Maintenance digits second. Try the north door."
+              ]
+            },
+            {
+              "conditions": [
+                {
+                  "item": "item_id_card",
+                  "carried": true
+                }
+              ],
+              "text": [
+                "Resident 013's card. How odd. The west door's reader should accept it.",
+                "Archive or Lab first? Your choice. I'll pretend to care."
+              ]
+            },
+            {
+              "text": [
+                "The ID tray near the west wall holds a dusty card. Try it on the west door.",
+                "The east door runs a robot check. Read the Reception Terminal first."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "terminal_reception",
+          "type": "terminal",
+          "position": {
+            "col": 4,
+            "row": 3
+          },
+          "variants": [
+            {
+              "text": "HOSTEL 13 CHECKOUT SYSTEM: OFFLINE FOR 13 YEARS. Required: Archive clearance, Maintenance clearance and final identity check. Clearance numbers open the north door."
+            }
+          ]
+        },
+        {
+          "id": "note_welcome",
+          "type": "note",
+          "position": {
+            "col": 6,
+            "row": 3
+          },
+          "variants": [
+            {
+              "text": "Welcome to Hostel 13. Checkout opens after all pending formalities are completed. Complaints will be ignored, filed, then ignored again."
+            }
+          ]
+        },
+        {
+          "id": "item_id_card",
+          "type": "item",
+          "position": {
+            "col": 1,
+            "row": 2
+          },
+          "name": "Dusty ID Card",
+          "description": "A scuffed student ID. The photo is blurry. The name is rubbed out."
+        },
+        {
+          "id": "note_student_notice",
+          "type": "note",
+          "position": {
+            "col": 8,
+            "row": 6
+          },
+          "variants": [
+            {
+              "text": "LOST: one memory, last seen near the cafeteria. If found, please keep it. It was embarrassing."
+            }
+          ]
+        },
+        {
+          "id": "door_archive",
+          "type": "door",
+          "position": {
+            "col": 1,
+            "row": 4
+          },
+          "targetRoom": "archive",
+          "targetEntryPoint": "from_lobby",
+          "lock": {
+            "type": "item",
+            "requiredItemId": "item_id_card",
+            "consumed": false,
+            "lockedMessage": "The reader blinks red. It wants an ID card.",
+            "lockedSpeaker": "Archive Door"
+          }
+        },
+        {
+          "id": "door_maint",
+          "type": "door",
+          "position": {
+            "col": 10,
+            "row": 4
+          },
+          "targetRoom": "maintenance",
+          "targetEntryPoint": "from_lobby",
+          "lock": {
+            "type": "question",
+            "prompt": "ROBOT CHECK: How long has checkout been offline?",
+            "options": [
+              "3 years",
+              "13 years",
+              "30 years",
+              "One long weekend"
+            ],
+            "correctIndex": 1,
+            "hint": "The Reception Terminal shows the offline timer.",
+            "lockedMessage": "The door demands a robot check.",
+            "lockedSpeaker": "Maintenance Door",
+            "wrongMessage": "Beep. Robots guess. Try again.",
+            "wrongSpeaker": "Maintenance Door",
+            "answerSourceIds": [
+              "terminal_reception"
+            ]
+          }
+        },
+        {
+          "id": "door_final",
+          "type": "door",
+          "position": {
+            "col": 5,
+            "row": 1
+          },
+          "targetRoom": "final",
+          "targetEntryPoint": "from_lobby",
+          "lock": {
+            "type": "code",
+            "correctCode": "0741",
+            "lockedMessage": "Already leaving? Ambitious. Two clearances. One final room. Zero shortcuts.",
+            "lockedSpeaker": "Warden Byte",
+            "wrongMessage": "The door buzzes rudely. Wrong code.",
+            "wrongSpeaker": "Final Door",
+            "answerSourceIds": [
+              "note_archive_slip",
+              "note_maint_slip"
+            ]
+          }
+        }
+      ],
+      "entryPoints": [
+        {
+          "name": "from_archive",
+          "position": {
+            "col": 2,
+            "row": 4
+          }
+        },
+        {
+          "name": "from_maintenance",
+          "position": {
+            "col": 9,
+            "row": 4
+          }
+        },
+        {
+          "name": "from_final",
+          "position": {
+            "col": 5,
+            "row": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "archive",
+      "width": 12,
+      "height": 8,
+      "walls": [
+        {
+          "col": 0,
+          "row": 0
+        },
+        {
+          "col": 1,
+          "row": 0
+        },
+        {
+          "col": 2,
+          "row": 0
+        },
+        {
+          "col": 3,
+          "row": 0
+        },
+        {
+          "col": 4,
+          "row": 0
+        },
+        {
+          "col": 5,
+          "row": 0
+        },
+        {
+          "col": 6,
+          "row": 0
+        },
+        {
+          "col": 7,
+          "row": 0
+        },
+        {
+          "col": 8,
+          "row": 0
+        },
+        {
+          "col": 9,
+          "row": 0
+        },
+        {
+          "col": 10,
+          "row": 0
+        },
+        {
+          "col": 11,
+          "row": 0
+        },
+        {
+          "col": 0,
+          "row": 1
+        },
+        {
+          "col": 4,
+          "row": 1
+        },
+        {
+          "col": 5,
+          "row": 1
+        },
+        {
+          "col": 6,
+          "row": 1
+        },
+        {
+          "col": 11,
+          "row": 1
+        },
+        {
+          "col": 0,
+          "row": 2
+        },
+        {
+          "col": 3,
+          "row": 2
+        },
+        {
+          "col": 7,
+          "row": 2
+        },
+        {
+          "col": 11,
+          "row": 2
+        },
+        {
+          "col": 0,
+          "row": 3
+        },
+        {
+          "col": 4,
+          "row": 3
+        },
+        {
+          "col": 6,
+          "row": 3
+        },
+        {
+          "col": 11,
+          "row": 3
+        },
+        {
+          "col": 0,
+          "row": 4
+        },
+        {
+          "col": 11,
+          "row": 4
+        },
+        {
+          "col": 0,
+          "row": 5
+        },
+        {
+          "col": 11,
+          "row": 5
+        },
+        {
+          "col": 0,
+          "row": 6
+        },
+        {
+          "col": 11,
+          "row": 6
+        },
+        {
+          "col": 0,
+          "row": 7
+        },
+        {
+          "col": 1,
+          "row": 7
+        },
+        {
+          "col": 2,
+          "row": 7
+        },
+        {
+          "col": 3,
+          "row": 7
+        },
+        {
+          "col": 4,
+          "row": 7
+        },
+        {
+          "col": 5,
+          "row": 7
+        },
+        {
+          "col": 6,
+          "row": 7
+        },
+        {
+          "col": 7,
+          "row": 7
+        },
+        {
+          "col": 8,
+          "row": 7
+        },
+        {
+          "col": 9,
+          "row": 7
+        },
+        {
+          "col": 10,
+          "row": 7
+        },
+        {
+          "col": 11,
+          "row": 7
+        }
+      ],
+      "objects": [
+        {
+          "id": "door_archive_back",
+          "type": "door",
+          "position": {
+            "col": 10,
+            "row": 4
+          },
+          "targetRoom": "lobby",
+          "targetEntryPoint": "from_archive"
+        },
+        {
+          "id": "echo",
+          "type": "ghost",
+          "position": {
+            "col": 7,
+            "row": 4
+          },
+          "characterId": "echo",
+          "variants": [
+            {
+              "conditions": [
+                {
+                  "flag": "essay_read",
+                  "set": true
+                }
+              ],
+              "text": [
+                "My essay! Two paragraphs and a coffee stain. I can finally stop worrying. Thank you.",
+                "Tell the others I handed it in. Technically."
               ]
             },
             {
@@ -217,278 +668,50 @@
                 }
               ],
               "text": [
-                "That note is the answer, friend.",
-                "Now face the Final Door. You may retry forever. I could not."
+                "The beanbag! Thirteen years late, but not my worst grade.",
+                "Stamp me present on your way out. The slip is in the vault."
               ]
             },
             {
               "conditions": [
                 {
-                  "lock": "door_cabinet",
-                  "unlocked": true
+                  "flag": "echo_met",
+                  "set": false
                 }
               ],
               "text": [
-                "That log has the vault code.",
-                "The vault is in the Server Closet. Hurry. My ghost battery is at 3 percent."
-              ]
-            },
-            {
-              "conditions": [
-                {
-                  "item": "key_cabinet",
-                  "carried": true
-                }
+                "Hello? Have you seen my essay? I hid it. Somewhere. It's due tonight.",
+                "I'm Resident 07. Or the part of me that remembers being him."
               ],
-              "text": [
-                "You found the key! The Parts Cabinet is in the Common Room.",
-                "It is the one with the suspicious little door."
+              "setFlags": [
+                "echo_met"
               ]
             },
             {
               "text": [
-                "Still here? Try the Common Room. I would help, but I have no hands.",
-                "Or pockets. Or decent upload speed, honestly."
+                "The Playback Terminal replays my memory. Mostly. It skips the useful bits.",
+                "My hiding list is on the torn page. A coffee stain ate the ending.",
+                "Work it out. The terminal rules out two spots, the page rules out one.",
+                "The vault only opens for the right memory."
               ]
             }
           ]
         },
         {
-          "id": "note_board",
-          "type": "note",
+          "id": "terminal_playback",
+          "type": "terminal",
           "position": {
-            "col": 6,
-            "row": 1
+            "col": 1,
+            "row": 3
           },
           "variants": [
             {
-              "text": "NOTICE: Check-out is at 11 AM. Check-in is forever. Please do not feed the router."
+              "text": "MEMORY PLAYBACK, 62% intact: '...hid the essay where nobody studies. Not the desk. Not the shelf. Somewhere comfy, sort of...' RECORD ENDS. SADLY."
             }
           ]
         },
         {
-          "id": "door_to_common",
-          "type": "door",
-          "position": {
-            "col": 7,
-            "row": 3
-          },
-          "targetRoom": "common_room",
-          "targetEntryPoint": "from_lobby"
-        },
-        {
-          "id": "door_to_server",
-          "type": "door",
-          "position": {
-            "col": 1,
-            "row": 3
-          },
-          "targetRoom": "server_closet",
-          "targetEntryPoint": "from_lobby"
-        },
-        {
-          "id": "door_final",
-          "type": "door",
-          "position": {
-            "col": 4,
-            "row": 1
-          },
-          "targetRoom": "rooftop",
-          "targetEntryPoint": "from_lobby",
-          "lock": {
-            "type": "question",
-            "prompt": "What error did Byte's screen show at the very end?",
-            "options": [
-              "200 OK",
-              "404 Not Found",
-              "500 Server Error",
-              "418 I'm a teapot"
-            ],
-            "correctIndex": 1,
-            "hint": "Byte died at 99 percent loading. The vault note remembers.",
-            "lockedMessage": "The Final Door asks one question. It does not accept bribes.",
-            "lockedSpeaker": "Final Door",
-            "wrongMessage": "Wrong. The door sighs loudly. Try again. No limits.",
-            "wrongSpeaker": "Final Door",
-            "answerSourceIds": [
-              "note_vault"
-            ]
-          }
-        }
-      ],
-      "entryPoints": [
-        {
-          "name": "from_common",
-          "position": {
-            "col": 6,
-            "row": 3
-          }
-        },
-        {
-          "name": "from_server",
-          "position": {
-            "col": 2,
-            "row": 3
-          }
-        },
-        {
-          "name": "from_rooftop",
-          "position": {
-            "col": 4,
-            "row": 2
-          }
-        }
-      ]
-    },
-    {
-      "id": "common_room",
-      "width": 9,
-      "height": 7,
-      "walls": [
-        {
-          "col": 0,
-          "row": 0
-        },
-        {
-          "col": 0,
-          "row": 6
-        },
-        {
-          "col": 1,
-          "row": 0
-        },
-        {
-          "col": 1,
-          "row": 6
-        },
-        {
-          "col": 2,
-          "row": 0
-        },
-        {
-          "col": 2,
-          "row": 6
-        },
-        {
-          "col": 3,
-          "row": 0
-        },
-        {
-          "col": 3,
-          "row": 6
-        },
-        {
-          "col": 4,
-          "row": 0
-        },
-        {
-          "col": 4,
-          "row": 6
-        },
-        {
-          "col": 5,
-          "row": 0
-        },
-        {
-          "col": 5,
-          "row": 6
-        },
-        {
-          "col": 6,
-          "row": 0
-        },
-        {
-          "col": 6,
-          "row": 6
-        },
-        {
-          "col": 7,
-          "row": 0
-        },
-        {
-          "col": 7,
-          "row": 6
-        },
-        {
-          "col": 8,
-          "row": 0
-        },
-        {
-          "col": 8,
-          "row": 6
-        },
-        {
-          "col": 0,
-          "row": 1
-        },
-        {
-          "col": 8,
-          "row": 1
-        },
-        {
-          "col": 0,
-          "row": 2
-        },
-        {
-          "col": 8,
-          "row": 2
-        },
-        {
-          "col": 0,
-          "row": 3
-        },
-        {
-          "col": 8,
-          "row": 3
-        },
-        {
-          "col": 0,
-          "row": 4
-        },
-        {
-          "col": 8,
-          "row": 4
-        },
-        {
-          "col": 0,
-          "row": 5
-        },
-        {
-          "col": 8,
-          "row": 5
-        },
-        {
-          "col": 4,
-          "row": 1
-        },
-        {
-          "col": 6,
-          "row": 1
-        }
-      ],
-      "objects": [
-        {
-          "id": "door_back_lobby",
-          "type": "door",
-          "position": {
-            "col": 1,
-            "row": 3
-          },
-          "targetRoom": "lobby",
-          "targetEntryPoint": "from_common"
-        },
-        {
-          "id": "key_cabinet",
-          "type": "item",
-          "position": {
-            "col": 7,
-            "row": 5
-          },
-          "name": "Cabinet Key",
-          "description": "A small brass key. Smells faintly of instant noodles."
-        },
-        {
-          "id": "note_roommates",
+          "id": "note_torn_page",
           "type": "note",
           "position": {
             "col": 3,
@@ -496,248 +719,7 @@
           },
           "variants": [
             {
-              "text": "Roommate agreement: Dishes by Sunday. Ghosts must knock. Whoever dropped the cabinet key on the floor: pick it up. We can see you."
-            }
-          ]
-        },
-        {
-          "id": "terminal_fridge",
-          "type": "terminal",
-          "position": {
-            "col": 7,
-            "row": 2
-          },
-          "variants": [
-            {
-              "conditions": [
-                {
-                  "flag": "read_log",
-                  "set": true
-                }
-              ],
-              "text": "SMART FRIDGE: I saw you reading that log. I will not tell. Pickles stay silent."
-            },
-            {
-              "text": "SMART FRIDGE v0.9. Contents: 1 pickle, 3 regrets, 0 milk. Please eat something."
-            }
-          ]
-        },
-        {
-          "id": "door_cabinet",
-          "type": "door",
-          "position": {
-            "col": 5,
-            "row": 2
-          },
-          "lock": {
-            "type": "item",
-            "requiredItemId": "key_cabinet",
-            "consumed": false,
-            "lockedMessage": "The Parts Cabinet is locked. A tiny brass keyhole stares at you.",
-            "lockedSpeaker": "Cabinet"
-          }
-        },
-        {
-          "id": "note_maint_log",
-          "type": "note",
-          "position": {
-            "col": 5,
-            "row": 1
-          },
-          "variants": [
-            {
-              "text": "MAINTENANCE LOG: Vault code is 0613. Yes, the Warden's birthday. No, he was not subtle.",
-              "setFlags": [
-                "read_log"
-              ]
-            }
-          ]
-        }
-      ],
-      "entryPoints": [
-        {
-          "name": "from_lobby",
-          "position": {
-            "col": 2,
-            "row": 3
-          }
-        }
-      ],
-      "entryText": [
-        {
-          "text": "The common room smells like instant noodles and regret."
-        }
-      ]
-    },
-    {
-      "id": "server_closet",
-      "width": 9,
-      "height": 7,
-      "walls": [
-        {
-          "col": 0,
-          "row": 0
-        },
-        {
-          "col": 0,
-          "row": 6
-        },
-        {
-          "col": 1,
-          "row": 0
-        },
-        {
-          "col": 1,
-          "row": 6
-        },
-        {
-          "col": 2,
-          "row": 0
-        },
-        {
-          "col": 2,
-          "row": 6
-        },
-        {
-          "col": 3,
-          "row": 0
-        },
-        {
-          "col": 3,
-          "row": 6
-        },
-        {
-          "col": 4,
-          "row": 0
-        },
-        {
-          "col": 4,
-          "row": 6
-        },
-        {
-          "col": 5,
-          "row": 0
-        },
-        {
-          "col": 5,
-          "row": 6
-        },
-        {
-          "col": 6,
-          "row": 0
-        },
-        {
-          "col": 6,
-          "row": 6
-        },
-        {
-          "col": 7,
-          "row": 0
-        },
-        {
-          "col": 7,
-          "row": 6
-        },
-        {
-          "col": 8,
-          "row": 0
-        },
-        {
-          "col": 8,
-          "row": 6
-        },
-        {
-          "col": 0,
-          "row": 1
-        },
-        {
-          "col": 8,
-          "row": 1
-        },
-        {
-          "col": 0,
-          "row": 2
-        },
-        {
-          "col": 8,
-          "row": 2
-        },
-        {
-          "col": 0,
-          "row": 3
-        },
-        {
-          "col": 8,
-          "row": 3
-        },
-        {
-          "col": 0,
-          "row": 4
-        },
-        {
-          "col": 8,
-          "row": 4
-        },
-        {
-          "col": 0,
-          "row": 5
-        },
-        {
-          "col": 8,
-          "row": 5
-        },
-        {
-          "col": 4,
-          "row": 1
-        },
-        {
-          "col": 6,
-          "row": 1
-        }
-      ],
-      "objects": [
-        {
-          "id": "door_back_lobby2",
-          "type": "door",
-          "position": {
-            "col": 7,
-            "row": 3
-          },
-          "targetRoom": "lobby",
-          "targetEntryPoint": "from_server"
-        },
-        {
-          "id": "terminal_router",
-          "type": "terminal",
-          "position": {
-            "col": 2,
-            "row": 2
-          },
-          "variants": [
-            {
-              "conditions": [
-                {
-                  "lock": "door_vault",
-                  "unlocked": true
-                }
-              ],
-              "text": "ROUTER: Vault open. Read the note inside, then go back to the lobby. The stairs are decorative."
-            },
-            {
-              "text": "ROUTER: Wi-Fi status: haunted. The vault here needs a 4-digit code. Try the Common Room."
-            }
-          ]
-        },
-        {
-          "id": "note_cable",
-          "type": "note",
-          "position": {
-            "col": 2,
-            "row": 5
-          },
-          "variants": [
-            {
-              "text": "DO NOT UNPLUG. The last person who did became a ghost. He is very chatty now."
+              "text": "Hiding-spot list. Window ledge: too sunny, paper curls. Desk: too obvious. Shelf: too tidy. Beanbag: coffee stain covers the rest."
             }
           ]
         },
@@ -746,30 +728,71 @@
           "type": "door",
           "position": {
             "col": 5,
-            "row": 2
+            "row": 3
           },
           "lock": {
-            "type": "code",
-            "correctCode": "0613",
-            "lockedMessage": "A keypad blinks. Four digits needed. It looks smug.",
-            "lockedSpeaker": "Vault",
-            "wrongMessage": "ACCESS DENIED. The keypad rolls its eyes.",
-            "wrongSpeaker": "Vault",
+            "type": "question",
+            "prompt": "Where did Resident 07 hide his essay?",
+            "options": [
+              "Under the desk",
+              "In the beanbag",
+              "On the window ledge",
+              "Behind the shelf"
+            ],
+            "correctIndex": 1,
+            "hint": "The terminal rules out two spots. The torn page rules out one.",
+            "lockedMessage": "The vault only opens for the right memory.",
+            "lockedSpeaker": "Memory Vault",
+            "wrongMessage": "That doesn't feel right. My memory twitches. Try again.",
+            "wrongSpeaker": "Echo",
             "answerSourceIds": [
-              "note_maint_log"
+              "terminal_playback",
+              "note_torn_page"
             ]
           }
         },
         {
-          "id": "note_vault",
+          "id": "note_archive_slip",
           "type": "note",
           "position": {
-            "col": 5,
-            "row": 1
+            "col": 4,
+            "row": 2
           },
           "variants": [
             {
-              "text": "Byte's last screen: loading bar at 99 percent. Then: Error 404, Not Found. Byte never recovered. Neither did the bar."
+              "text": "ARCHIVE CLEARANCE GRANTED. Resident 07 present. Essay recovered. Clearance number: 07. Please keep this number. The Final Door will ask nicely, then rudely.",
+              "setFlags": [
+                "archive_clearance_read"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "note_essay",
+          "type": "note",
+          "position": {
+            "col": 6,
+            "row": 2
+          },
+          "variants": [
+            {
+              "text": "Deadlines are like ghosts: scary, always near, and mostly imaginary. I started this essay thirteen years ago. Conclusion: a late essay is still an essay. Please grade kindly.",
+              "setFlags": [
+                "essay_read"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "note_forgotten_student",
+          "type": "note",
+          "position": {
+            "col": 1,
+            "row": 6
+          },
+          "variants": [
+            {
+              "text": "Dear future resident, the food here was technically edible. Technically."
             }
           ]
         }
@@ -778,100 +801,84 @@
         {
           "name": "from_lobby",
           "position": {
-            "col": 6,
-            "row": 3
+            "col": 9,
+            "row": 4
           }
         }
       ],
       "entryText": [
         {
-          "text": "Cables everywhere. A tiny green light blinks like it knows something."
+          "text": "Rows of glowing columns hum with forgotten records."
         }
       ]
     },
     {
-      "id": "rooftop",
-      "width": 9,
-      "height": 7,
+      "id": "maintenance",
+      "width": 12,
+      "height": 8,
       "walls": [
         {
           "col": 0,
           "row": 0
         },
         {
-          "col": 0,
-          "row": 6
-        },
-        {
           "col": 1,
           "row": 0
-        },
-        {
-          "col": 1,
-          "row": 6
         },
         {
           "col": 2,
           "row": 0
         },
         {
-          "col": 2,
-          "row": 6
-        },
-        {
           "col": 3,
           "row": 0
-        },
-        {
-          "col": 3,
-          "row": 6
         },
         {
           "col": 4,
           "row": 0
         },
         {
-          "col": 4,
-          "row": 6
-        },
-        {
           "col": 5,
           "row": 0
-        },
-        {
-          "col": 5,
-          "row": 6
         },
         {
           "col": 6,
           "row": 0
         },
         {
-          "col": 6,
-          "row": 6
-        },
-        {
           "col": 7,
           "row": 0
-        },
-        {
-          "col": 7,
-          "row": 6
         },
         {
           "col": 8,
           "row": 0
         },
         {
-          "col": 8,
-          "row": 6
+          "col": 9,
+          "row": 0
+        },
+        {
+          "col": 10,
+          "row": 0
+        },
+        {
+          "col": 11,
+          "row": 0
         },
         {
           "col": 0,
           "row": 1
         },
         {
-          "col": 8,
+          "col": 7,
+          "row": 1
+        },
+        {
+          "col": 9,
+          "row": 1
+        },
+        {
+          "col": 11,
           "row": 1
         },
         {
@@ -879,7 +886,11 @@
           "row": 2
         },
         {
-          "col": 8,
+          "col": 10,
+          "row": 2
+        },
+        {
+          "col": 11,
           "row": 2
         },
         {
@@ -887,7 +898,7 @@
           "row": 3
         },
         {
-          "col": 8,
+          "col": 11,
           "row": 3
         },
         {
@@ -895,7 +906,11 @@
           "row": 4
         },
         {
-          "col": 8,
+          "col": 10,
+          "row": 4
+        },
+        {
+          "col": 11,
           "row": 4
         },
         {
@@ -903,65 +918,577 @@
           "row": 5
         },
         {
-          "col": 8,
+          "col": 11,
           "row": 5
+        },
+        {
+          "col": 0,
+          "row": 6
+        },
+        {
+          "col": 11,
+          "row": 6
+        },
+        {
+          "col": 0,
+          "row": 7
+        },
+        {
+          "col": 1,
+          "row": 7
+        },
+        {
+          "col": 2,
+          "row": 7
+        },
+        {
+          "col": 3,
+          "row": 7
+        },
+        {
+          "col": 4,
+          "row": 7
+        },
+        {
+          "col": 5,
+          "row": 7
+        },
+        {
+          "col": 6,
+          "row": 7
+        },
+        {
+          "col": 7,
+          "row": 7
+        },
+        {
+          "col": 8,
+          "row": 7
+        },
+        {
+          "col": 9,
+          "row": 7
+        },
+        {
+          "col": 10,
+          "row": 7
+        },
+        {
+          "col": 11,
+          "row": 7
         }
       ],
       "objects": [
         {
-          "id": "byte_roof",
+          "id": "door_maint_back",
+          "type": "door",
+          "position": {
+            "col": 1,
+            "row": 4
+          },
+          "targetRoom": "lobby",
+          "targetEntryPoint": "from_maintenance"
+        },
+        {
+          "id": "byte_lab",
           "type": "ghost",
           "position": {
-            "col": 2,
+            "col": 6,
             "row": 3
           },
           "characterId": "byte",
           "variants": [
             {
+              "conditions": [
+                {
+                  "flag": "byte_met_lab",
+                  "set": false
+                }
+              ],
               "text": [
-                "You made it! The sky! The wind! The terrible signal!",
-                "Step through the Sky Door. I will stay. I get four bars up here."
+                "Maintenance Lab. Please touch nothing labelled DO NOT TOUCH. Especially the fuse slot."
+              ],
+              "setFlags": [
+                "byte_met_lab"
+              ]
+            },
+            {
+              "conditions": [
+                {
+                  "flag": "maint_clearance_read",
+                  "set": true
+                }
+              ],
+              "text": [
+                "Power restored. Lights flicker less. Someone actually completed an assigned task."
+              ]
+            },
+            {
+              "conditions": [
+                {
+                  "item": "item_fuse",
+                  "carried": true
+                }
+              ],
+              "text": [
+                "A spare fuse! Now find something hungry for one."
+              ]
+            },
+            {
+              "text": [
+                "The terminal diagnoses. The ticket confesses. Neither is helpful alone.",
+                "The cabinet loves numbers. Backwards ones, apparently."
               ]
             }
           ]
         },
         {
-          "id": "note_stars",
-          "type": "note",
+          "id": "terminal_diagnostic",
+          "type": "terminal",
           "position": {
-            "col": 6,
-            "row": 3
+            "col": 3,
+            "row": 1
           },
           "variants": [
             {
-              "text": "Carved into the railing: Rate this hostel 1 star. No, 0. Wait, 1 for the view."
+              "text": "DIAGNOSTIC: Clearance Bay has no power. Replace the burnt fuse. A spare is stored in the Parts Cabinet. Cabinet code: see latest repair ticket. Please do not ask the terminal how it feels."
             }
           ]
         },
         {
-          "id": "door_sky",
+          "id": "note_repair_ticket",
+          "type": "note",
+          "position": {
+            "col": 8,
+            "row": 5
+          },
+          "variants": [
+            {
+              "text": "REPAIR TICKET, attempt 47. Parts Cabinet code: this attempt number, backwards. The system keeps asking if I'm a robot. I am a maintenance worker. Please respect my profession."
+            }
+          ]
+        },
+        {
+          "id": "door_cabinet",
           "type": "door",
           "position": {
-            "col": 4,
+            "col": 9,
+            "row": 3
+          },
+          "lock": {
+            "type": "code",
+            "correctCode": "74",
+            "lockedMessage": "The cabinet has a two-digit keypad.",
+            "lockedSpeaker": "Parts Cabinet",
+            "wrongMessage": "The cabinet refuses. Check the repair ticket.",
+            "wrongSpeaker": "Parts Cabinet",
+            "answerSourceIds": [
+              "note_repair_ticket"
+            ]
+          }
+        },
+        {
+          "id": "item_fuse",
+          "type": "item",
+          "position": {
+            "col": 10,
+            "row": 3
+          },
+          "name": "Spare Fuse",
+          "description": "A small glass fuse. Still warm, somehow."
+        },
+        {
+          "id": "door_bay",
+          "type": "door",
+          "position": {
+            "col": 8,
+            "row": 2
+          },
+          "lock": {
+            "type": "item",
+            "requiredItemId": "item_fuse",
+            "consumed": false,
+            "lockedMessage": "No power. A fuse might help.",
+            "lockedSpeaker": "Clearance Bay"
+          }
+        },
+        {
+          "id": "note_maint_slip",
+          "type": "note",
+          "position": {
+            "col": 8,
             "row": 1
           },
-          "targetRoom": "lobby",
-          "targetEntryPoint": "from_rooftop",
-          "winExit": true
+          "variants": [
+            {
+              "text": "MAINTENANCE CLEARANCE GRANTED. Fuse installed. Lights flickering less. Clearance number: 41. Keep this number safe. The Final Door judges everyone.",
+              "setFlags": [
+                "maint_clearance_read"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "item_emergency_key",
+          "type": "item",
+          "position": {
+            "col": 1,
+            "row": 6
+          },
+          "name": "Emergency Key",
+          "description": "A tiny brass key with no lock to match. It opens nothing. Hostel keys usually do."
         }
       ],
       "entryPoints": [
         {
           "name": "from_lobby",
           "position": {
-            "col": 4,
+            "col": 2,
+            "row": 4
+          }
+        }
+      ],
+      "entryText": [
+        {
+          "text": "Sparks fizz. Something here was definitely repaired badly."
+        }
+      ]
+    },
+    {
+      "id": "final",
+      "width": 12,
+      "height": 8,
+      "walls": [
+        {
+          "col": 0,
+          "row": 0
+        },
+        {
+          "col": 1,
+          "row": 0
+        },
+        {
+          "col": 2,
+          "row": 0
+        },
+        {
+          "col": 3,
+          "row": 0
+        },
+        {
+          "col": 4,
+          "row": 0
+        },
+        {
+          "col": 5,
+          "row": 0
+        },
+        {
+          "col": 6,
+          "row": 0
+        },
+        {
+          "col": 7,
+          "row": 0
+        },
+        {
+          "col": 8,
+          "row": 0
+        },
+        {
+          "col": 9,
+          "row": 0
+        },
+        {
+          "col": 10,
+          "row": 0
+        },
+        {
+          "col": 11,
+          "row": 0
+        },
+        {
+          "col": 0,
+          "row": 1
+        },
+        {
+          "col": 11,
+          "row": 1
+        },
+        {
+          "col": 0,
+          "row": 2
+        },
+        {
+          "col": 11,
+          "row": 2
+        },
+        {
+          "col": 0,
+          "row": 3
+        },
+        {
+          "col": 11,
+          "row": 3
+        },
+        {
+          "col": 0,
+          "row": 4
+        },
+        {
+          "col": 11,
+          "row": 4
+        },
+        {
+          "col": 0,
+          "row": 5
+        },
+        {
+          "col": 11,
+          "row": 5
+        },
+        {
+          "col": 0,
+          "row": 6
+        },
+        {
+          "col": 11,
+          "row": 6
+        },
+        {
+          "col": 0,
+          "row": 7
+        },
+        {
+          "col": 1,
+          "row": 7
+        },
+        {
+          "col": 2,
+          "row": 7
+        },
+        {
+          "col": 3,
+          "row": 7
+        },
+        {
+          "col": 4,
+          "row": 7
+        },
+        {
+          "col": 5,
+          "row": 7
+        },
+        {
+          "col": 6,
+          "row": 7
+        },
+        {
+          "col": 7,
+          "row": 7
+        },
+        {
+          "col": 8,
+          "row": 7
+        },
+        {
+          "col": 9,
+          "row": 7
+        },
+        {
+          "col": 10,
+          "row": 7
+        },
+        {
+          "col": 11,
+          "row": 7
+        }
+      ],
+      "objects": [
+        {
+          "id": "door_final_back",
+          "type": "door",
+          "position": {
+            "col": 5,
+            "row": 6
+          },
+          "targetRoom": "lobby",
+          "targetEntryPoint": "from_final"
+        },
+        {
+          "id": "door_gate",
+          "type": "door",
+          "position": {
+            "col": 5,
+            "row": 1
+          },
+          "targetRoom": "lobby",
+          "targetEntryPoint": "from_final",
+          "lock": {
+            "type": "question",
+            "prompt": "Whose checkout request has waited the longest?",
+            "options": [
+              "Nobody's. It was a mistake.",
+              "Resident 07's",
+              "Warden Byte's",
+              "The vending machine's"
+            ],
+            "correctIndex": 2,
+            "hint": "Reread the Final Records Note after using the Checkout Terminal. Oldest request wins.",
+            "lockedMessage": "The gate waits for an honest answer.",
+            "lockedSpeaker": "Checkout Gate",
+            "wrongMessage": "The gate sighs. Check the records, then try again.",
+            "wrongSpeaker": "Checkout Gate",
+            "answerSourceIds": [
+              "note_final_records",
+              "terminal_checkout"
+            ]
+          },
+          "winExit": true
+        },
+        {
+          "id": "byte_final",
+          "type": "ghost",
+          "position": {
+            "col": 9,
+            "row": 4
+          },
+          "characterId": "byte",
+          "variants": [
+            {
+              "conditions": [
+                {
+                  "lock": "door_gate",
+                  "unlocked": true
+                }
+              ],
+              "text": [
+                "Well, look at that. One final checkout.",
+                "Do me a favour. Never apply for hostel management."
+              ]
+            },
+            {
+              "conditions": [
+                {
+                  "flag": "note_v2_read",
+                  "set": true
+                }
+              ],
+              "text": [
+                "I remember now. I was Resident 013.",
+                "The oldest request is mine. And you're me, on day one.",
+                "The rules say another resident must process it. I wrote that rule too.",
+                "Answer the gate honestly. Oldest request first. That's policy."
+              ]
+            },
+            {
+              "conditions": [
+                {
+                  "flag": "byte_met_final",
+                  "set": false
+                }
+              ],
+              "text": [
+                "Well, this is awkward.",
+                "I was hoping you wouldn't reach this room.",
+                "That terminal is nosy. Ask it."
+              ],
+              "setFlags": [
+                "byte_met_final"
+              ]
+            },
+            {
+              "conditions": [
+                {
+                  "flag": "terminal_read",
+                  "set": true
+                }
+              ],
+              "text": [
+                "Wait. That's not your record.",
+                "That cannot be right. Reread the Final Records Note. It updates."
+              ]
+            },
+            {
+              "text": [
+                "That terminal is nosy. Ask it."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "terminal_checkout",
+          "type": "terminal",
+          "position": {
+            "col": 2,
+            "row": 4
+          },
+          "variants": [
+            {
+              "conditions": [
+                {
+                  "flag": "note_v2_read",
+                  "set": true
+                }
+              ],
+              "text": "MEMORY SOURCE: RESIDENT 013. CURRENT SESSION: ARRIVAL-DAY RECONSTRUCTION. ORIGINAL REQUEST: STILL PENDING."
+            },
+            {
+              "text": "FINAL CHECKOUT INITIALIZED. Resident record found: YOU. Request age: 13 years. Time since arrival: five minutes. Discrepancy detected. Please consult the Final Records Note.",
+              "setFlags": [
+                "terminal_read"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "note_final_records",
+          "type": "note",
+          "position": {
+            "col": 7,
+            "row": 3
+          },
+          "variants": [
+            {
+              "conditions": [
+                {
+                  "flag": "terminal_read",
+                  "set": true
+                }
+              ],
+              "text": "FINAL RECORDS, updated: Request 1 belongs to Resident 013, now called Warden Byte, filed thirteen years ago. You are his memory of arrival day. Oldest request gets processed first.",
+              "setFlags": [
+                "note_v2_read"
+              ]
+            },
+            {
+              "text": "FINAL RECORDS: The hostel never trapped its residents. It saved them. One checkout request remains unprocessed. Read the Checkout Terminal to see whose."
+            }
+          ]
+        },
+        {
+          "id": "item_identity_file",
+          "type": "item",
+          "position": {
+            "col": 10,
+            "row": 1
+          },
+          "name": "Student Identity File",
+          "description": "Resident 013. Status: Archived. Last activity: Requested checkout."
+        }
+      ],
+      "entryPoints": [
+        {
+          "name": "from_lobby",
+          "position": {
+            "col": 5,
             "row": 5
           }
         }
       ],
       "entryText": [
         {
-          "text": "Stars. Wind. One lonely satellite dish. The Sky Door glows at the north edge."
+          "text": "Old hostel memories flicker across the walls like bad reception."
         }
       ]
     }
