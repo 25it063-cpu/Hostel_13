@@ -34,6 +34,12 @@ function makeLevel(): Level {
     entryPoints: [],
     objects: [
       {
+        id: "hint_note",
+        type: "note",
+        position: { col: 5, row: 5 },
+        variants: [{ text: "The code is 1234. The answer is 4." }],
+      },
+      {
         id: "key",
         type: "item",
         position: { col: 2, row: 3 },
@@ -49,7 +55,7 @@ function makeLevel(): Level {
           correctCode: "1234",
           lockedMessage: "It needs a code.",
           wrongMessage: "Wrong code.",
-          answerSourceIds: [],
+          answerSourceIds: ["hint_note"],
         },
       },
       {
@@ -64,7 +70,7 @@ function makeLevel(): Level {
           hint: "Basic arithmetic.",
           lockedMessage: "Answer the question.",
           wrongMessage: "Not that one.",
-          answerSourceIds: [],
+          answerSourceIds: ["hint_note"],
         },
       },
       {

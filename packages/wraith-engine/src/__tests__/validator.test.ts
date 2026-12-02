@@ -682,3 +682,177 @@ describe("validateLevel — warnings", () => {
     expect(warnings.some((m) => m.includes("note1"))).toBe(false);
   });
 });
+
+// ---------------------------------------------------------------------------
+// engine-story: progression, flags, conditions, word-count warnings
+// ---------------------------------------------------------------------------
+
+describe("validateLevel — engine-story checks", () => {
+  const note = (id: string, col: number, row: number, variants?: any[]): LevelObject => ({
+    id,
+    type: "note",
+    position: { col, row },
+    variants: variants ?? [{ text: "text" }],
+  });
+
+  /**
+   * hub: start (0,0). Open doors to optional rooms A and B. A code-locked
+   * winExit door whose answers are noteA (in A) and noteB (in B).
+   */
+  function solvable(opts: { noteBRoom?: "B" | "end"; sources?: string[]; omitNoteB?: boolean } = {}): Level {
+    const sources = opts.sources ?? ["noteA", "noteB"];
+    const noteB = opts.omitNoteB ? [] : [note("noteB", 2, 2)];
+    const hub = makeRoom({
+      id: "hub",
+      width: 5,
+      height: 3,
+      entryPoints: [{ name: "fromA", position: { col: 3, row: 0 } }],
+      objects: [
+        { id: "doorA", type: "door", position: { col: 2, row: 0 }, targetRoom: "A", targetEntryPoint: "in" },
+        { id: "doorB", type: "door", position: { col: 2, row: 2 }, targetRoom: "B", targetEntryPoint: "in" },
+        {
+          id: "doorEnd",
+          type: "door",
+          position: { col: 4, row: 1 },
+          winExit: true,
+          targetRoom: opts.noteBRoom === "end" ? "end" : undefined,
+          targetEntryPoint: opts.noteBRoom === "end" ? "in" : undefined,
+          lock: {
+            type: "code",
+            correctCode: "1234",
+            lockedMessage: "locked",
+            wrongMessage: "wrong",
+            answerSourceIds: sources,
+          },
+        },
+      ],
+    });
+    const roomA = makeRoom({
+      id: "A",
+      width: 3,
+      height: 3,
+      entryPoints: [{ name: "in", position: { col: 0, row: 0 } }],
+      objects: [note("noteA", 2, 2)],
+    });
+    const roomB = makeRoom({
+      id: "B",
+      width: 3,
+      height: 3,
+      entryPoints: [{ name: "in", position: { col: 0, row: 0 } }],
+      objects: opts.noteBRoom === "end" ? [] : noteB,
+    });
+    const rooms = [hub, roomA, roomB];
+    if (opts.noteBRoom === "end") {
+      rooms.push(
+        makeRoom({
+          id: "end",
+          width: 3,
+          height: 3,
+          entryPoints: [{ name: "in", position: { col: 0, row: 0 } }],
+          objects: [note("noteB", 2, 2)],
+        })
+      );
+    }
+    return { startRoom: "hub", startPosition: { col: 0, row: 0 }, rooms };
+  }
+
+  it("accepts a solvable level with optional rooms", () => {
+    expect(errorMessages(validateLevel(solvable()))).toEqual([]);
+  });
+
+  it("accepts the same level with optional rooms in the opposite order", () => {
+    const level = solvable();
+    const [hub, a, b] = level.rooms;
+    hub.objects = [hub.objects[1], hub.objects[0], hub.objects[2]];
+    level.rooms = [hub, b, a];
+    expect(errorMessages(validateLevel(level))).toEqual([]);
+  });
+
+  it("rejects when an answer source is removed", () => {
+    const errs = errorMessages(validateLevel(solvable({ omitNoteB: true })));
+    expect(errs.some((m) => m.includes('"noteB"'))).toBe(true);
+  });
+
+  it("rejects when an answer source is only reachable behind its own lock", () => {
+    const errs = errorMessages(validateLevel(solvable({ noteBRoom: "end" })));
+    expect(errs.some((m) => m.includes('"noteB"') && m.includes("not reachable"))).toBe(true);
+  });
+
+  it("rejects when the required item of an item lock does not exist", () => {
+    const level = solvable();
+    level.rooms[0].objects.push({
+      id: "doorItem",
+      type: "door",
+      position: { col: 4, row: 0 },
+      lock: { type: "item", requiredItemId: "missingKey", lockedMessage: "locked" },
+    });
+    const errs = errorMessages(validateLevel(level));
+    expect(errs.some((m) => m.includes('"missingKey"') && m.includes("not reachable"))).toBe(true);
+  });
+
+  it("rejects a lock that declares no answer sources", () => {
+    const errs = errorMessages(validateLevel(solvable({ sources: [] })));
+    expect(errs.some((m) => m.includes("declares no answerSourceIds"))).toBe(true);
+  });
+
+  const levelWithNote = (variants: any[], extra: LevelObject[] = []): Level =>
+    makeLevel({ rooms: [makeRoom({ id: "r", objects: [note("n1", 5, 5, variants), ...extra] })] });
+
+  it("reports a flag that is read but never set", () => {
+    const level = levelWithNote([{ conditions: [{ flag: "ghostMet", set: true }], text: "a" }, { text: "b" }]);
+    expect(errorMessages(validateLevel(level)).some((m) => m.includes('"ghostMet"'))).toBe(true);
+  });
+
+  it("accepts a flag that is read and set elsewhere", () => {
+    const level = levelWithNote(
+      [{ conditions: [{ flag: "ghostMet", set: true }], text: "a" }, { text: "b", setFlags: ["ghostMet"] }]
+    );
+    expect(errorMessages(validateLevel(level))).toEqual([]);
+  });
+
+  it("reports a variant list without a default", () => {
+    const level = levelWithNote([{ conditions: [{ flag: "f", set: false }], text: "a", setFlags: ["f"] }]);
+    expect(errorMessages(validateLevel(level)).some((m) => m.includes("no default variant"))).toBe(true);
+  });
+
+  it("reports conditions naming a nonexistent item, lock or object id", () => {
+    const level = levelWithNote([
+      { conditions: [{ item: "ghostItem", carried: true }], text: "a" },
+      { conditions: [{ lock: "ghostLock", unlocked: true }], text: "b" },
+      { text: "c" },
+    ]);
+    const errs = errorMessages(validateLevel(level));
+    expect(errs.some((m) => m.includes("nonexistent item") && m.includes('"ghostItem"'))).toBe(true);
+    expect(errs.some((m) => m.includes('"ghostLock"') && m.includes("does not exist"))).toBe(true);
+  });
+
+  it("reports a lock condition naming an object that has no lock", () => {
+    const item: LevelObject = { id: "plain", type: "item", position: { col: 6, row: 6 }, name: "p", description: "p" };
+    const level = levelWithNote([{ conditions: [{ lock: "plain", unlocked: true }], text: "a" }, { text: "b" }], [item]);
+    expect(errorMessages(validateLevel(level)).some((m) => m.includes('"plain"') && m.includes("has no lock"))).toBe(true);
+  });
+
+  it("warns on an over-long ghost dialogue line", () => {
+    const ghost: LevelObject = {
+      id: "g1",
+      type: "ghost",
+      characterId: "c",
+      position: { col: 5, row: 5 },
+      variants: [{ text: Array(20).fill("word").join(" ") }],
+    };
+    const findings = validateLevel(makeLevel({ rooms: [makeRoom({ id: "r", objects: [ghost] })] }));
+    expect(warningMessages(findings).some((m) => m.includes('"g1"'))).toBe(true);
+    expect(errorMessages(findings)).toEqual([]);
+  });
+
+  it("warns on over-long note and terminal text", () => {
+    const long = Array(40).fill("word").join(" ");
+    const term: LevelObject = { id: "t1", type: "terminal", position: { col: 7, row: 7 }, variants: [{ text: long }] };
+    const findings = validateLevel(
+      makeLevel({ rooms: [makeRoom({ id: "r", objects: [note("n1", 5, 5, [{ text: long }]), term] })] })
+    );
+    const warns = warningMessages(findings);
+    expect(warns.some((m) => m.includes('"n1"'))).toBe(true);
+    expect(warns.some((m) => m.includes('"t1"'))).toBe(true);
+  });
+});

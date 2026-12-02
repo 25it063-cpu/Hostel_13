@@ -33,6 +33,13 @@
           "variants": [{ "text": "The lobby. Two exits lead elsewhere." }]
         },
         {
+          "id": "lobby_key",
+          "type": "item",
+          "position": { "col": 1, "row": 1 },
+          "name": "Lobby key",
+          "description": "A brass key tagged 'lobby'."
+        },
+        {
           "id": "door_to_east",
           "type": "door",
           "position": { "col": 5, "row": 2 },

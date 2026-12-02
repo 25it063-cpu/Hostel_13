@@ -43,6 +43,12 @@ const ITEM_TILES = [
 function buildLevel(numItems: number): Level {
   const objects: LevelObject[] = [
     {
+      id: "hint_note",
+      type: "note",
+      position: { col: 7, row: 7 },
+      variants: [{ text: "The code is 99999. The answer is one." }],
+    },
+    {
       id: "door_item",
       type: "door",
       position: { col: 3, row: 4 },
@@ -62,7 +68,7 @@ function buildLevel(numItems: number): Level {
         correctCode: CORRECT_CODE,
         lockedMessage: "Enter the code.",
         wrongMessage: "Wrong code.",
-        answerSourceIds: [],
+        answerSourceIds: ["hint_note"],
       },
     },
     {
@@ -77,7 +83,7 @@ function buildLevel(numItems: number): Level {
         hint: "It is the first one.",
         lockedMessage: "Answer the question.",
         wrongMessage: "Nope.",
-        answerSourceIds: [],
+        answerSourceIds: ["hint_note"],
       },
     },
   ];

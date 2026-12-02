@@ -131,6 +131,37 @@
         "chatSessionId": "sess_35d6ecc8-513f-40b5-888c-ab2bc709ad99",
         "timestamp": 1796210867081
       }
+    ],
+    "4.1 Extend `validateLevel` in `validator.ts`": [
+      {
+        "executionId": "1e047e13-6f58-41f5-aa38-f568a8712512",
+        "chatSessionId": "sess_ba707a09-5b25-4626-815b-e5ae7847f1b0",
+        "timestamp": 1796210980214
+      },
+      {
+        "executionId": "1e047e13-6f58-41f5-aa38-f568a8712512",
+        "chatSessionId": "sess_ba707a09-5b25-4626-815b-e5ae7847f1b0",
+        "timestamp": 1796211173774
+      }
+    ],
+    "4.2 Write example tests for the validator": [
+      {
+        "executionId": "1e047e13-6f58-41f5-aa38-f568a8712512",
+        "chatSessionId": "sess_ba707a09-5b25-4626-815b-e5ae7847f1b0",
+        "timestamp": 1796211174089
+      },
+      {
+        "executionId": "1e047e13-6f58-41f5-aa38-f568a8712512",
+        "chatSessionId": "sess_ba707a09-5b25-4626-815b-e5ae7847f1b0",
+        "timestamp": 1796211238198
+      }
+    ],
+    "4. Validator extensions": [
+      {
+        "executionId": "1e047e13-6f58-41f5-aa38-f568a8712512",
+        "chatSessionId": "sess_ba707a09-5b25-4626-815b-e5ae7847f1b0",
+        "timestamp": 1796211238315
+      }
     ]
   }
 }

@@ -60,8 +60,8 @@ Implementation is in TypeScript, in `packages/wraith-engine` and `apps/hostel-13
     - Add a UI test in `apps/hostel-13/src/ui.test.ts` that the win screen shows the win text, moves and time, and that Enter restarts.
     - _Requirements: 7.1, 7.2, 7.3_
 
-- [ ] 4. Validator extensions
-  - [ ] 4.1 Extend `validateLevel` in `validator.ts`
+- [x] 4. Validator extensions
+  - [x] 4.1 Extend `validateLevel` in `validator.ts`
     - Add a reachability search (BFS) over rooms that tracks items, codes and answers, up to a `winExit` door. Objects behind a locked alcove door count as reachable only after that door's lock is satisfied. An item lock needs its required item reachable first. Optional rooms may be completed in any order.
     - Report a code or question lock that declares no `answerSourceIds`, or whose sources are not reachable before the lock.
     - Report any flag that is read in a condition but never set by a `setFlags`. Report any variant list whose last variant has conditions. Report any condition that names an item, lock or object id that does not exist.
@@ -69,7 +69,7 @@ Implementation is in TypeScript, in `packages/wraith-engine` and `apps/hostel-13
     - Use the existing findings mechanism and severities. Do not create a second validator.
     - _Requirements: 1.4, 1.5, 10.7_
 
-  - [ ] 4.2 Write example tests for the validator
+  - [x] 4.2 Write example tests for the validator
     - Accepts a solvable inline level, including optional rooms completed in either order.
     - Rejects a level when the source of a required item, code or answer is removed or unreachable, and when a lock declares no sources.
     - Reports a flag that is read but never set, a variant list without a default, and a condition naming a nonexistent item, lock or object id.
