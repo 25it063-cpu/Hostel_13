@@ -40,6 +40,16 @@ if (!ctx) {
   throw new Error("2D context unavailable.");
 }
 
+// The canvas is sized to the browser window (CSS 100vw/100vh) with the
+// device pixel ratio baked into its backing store so it stays sharp on
+// high-resolution screens; drawRoom handles tile scaling and centring.
+function resizeCanvas(): void {
+  const dpr = Math.max(1, window.devicePixelRatio || 1);
+  canvas!.width = Math.round(window.innerWidth * dpr);
+  canvas!.height = Math.round(window.innerHeight * dpr);
+  redraw();
+}
+
 // --- Engine bootstrap (real level, not the demo fixture) ---
 const level = loadLevel(JSON.stringify(hostelLevelJson));
 const engine = createEngineWorld(level);
@@ -375,5 +385,6 @@ window.addEventListener("keydown", (e: KeyboardEvent) => {
   }
 });
 
-// --- Initial draw ---
-redraw();
+// --- Initial draw + resize ---
+window.addEventListener("resize", resizeCanvas);
+resizeCanvas();

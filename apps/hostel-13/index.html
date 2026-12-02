@@ -10,14 +10,16 @@
         margin: 0;
         height: 100%;
         background: #07060d;
-        display: grid;
-        place-items: center;
+        overflow: hidden;
+      }
+      #stage {
+        position: fixed;
+        inset: 0;
       }
       canvas {
         display: block;
-      }
-      #stage {
-        position: relative;
+        width: 100vw;
+        height: 100vh;
       }
       .overlay {
         position: absolute;
@@ -28,7 +30,9 @@
         border-top: 2px solid #00f0ff;
         color: #d8f6ff;
         font-family: monospace;
-        padding: 10px 14px;
+        /* overlays scale with the window: 1.4vmin base, floored for tiny windows */
+        font-size: max(11px, 1.4vmin);
+        padding: 0.8em 1em;
         box-shadow: 0 -4px 24px rgba(0, 240, 255, 0.35);
       }
       .overlay.hidden {
@@ -38,14 +42,14 @@
         display: block;
         color: #ff6600;
         font-weight: bold;
-        margin-bottom: 4px;
+        margin-bottom: 0.3em;
       }
       .overlay p {
-        margin: 0 0 6px;
+        margin: 0 0 0.4em;
         white-space: pre-wrap;
       }
       .overlay .hint {
-        font-size: 11px;
+        font-size: 0.8em;
         opacity: 0.6;
       }
       #inventory-overlay {
@@ -59,36 +63,36 @@
         left: 50%;
         transform: translateX(-50%);
         bottom: auto;
-        max-width: 460px;
+        max-width: 34em;
         margin-top: 12vh;
       }
       #keypad-display {
-        font-size: 26px;
-        letter-spacing: 8px;
+        font-size: 1.9em;
+        letter-spacing: 0.3em;
         color: #00f0ff;
         border: 1px solid #00f0ff;
-        padding: 8px 12px;
-        min-height: 44px;
-        margin: 8px 0;
+        padding: 0.3em 0.45em;
+        min-height: 3em;
+        margin: 0.6em 0;
         text-align: center;
       }
       #keypad-feedback,
       #quiz-feedback {
-        min-height: 18px;
+        min-height: 1.3em;
         color: #ff6a6a;
-        font-size: 12px;
-        margin-bottom: 4px;
+        font-size: 0.85em;
+        margin-bottom: 0.3em;
       }
       #quiz-options {
         list-style: none;
-        margin: 8px 0;
+        margin: 0.6em 0;
         padding: 0;
       }
       #quiz-options li {
-        padding: 6px 8px;
+        padding: 0.45em 0.6em;
         border: 1px solid transparent;
         border-radius: 4px;
-        margin-bottom: 2px;
+        margin-bottom: 0.15em;
       }
       #quiz-options li.selected {
         border-color: #00f0ff;
@@ -100,17 +104,17 @@
         content: "\25B8 ";
       }
       #inventory-overlay h2 {
-        margin: 0 0 8px;
+        margin: 0 0 0.6em;
         color: #00f0ff;
       }
       #inventory-list {
         list-style: none;
-        margin: 0 0 8px;
+        margin: 0 0 0.6em;
         padding: 0;
         outline: none;
       }
       #inventory-list li {
-        padding: 4px 0;
+        padding: 0.3em 0;
         border-bottom: 1px solid rgba(0, 240, 255, 0.15);
       }
       #inventory-list li .item-name {
@@ -119,7 +123,7 @@
       }
       #inventory-list li .item-desc {
         display: block;
-        font-size: 12px;
+        font-size: 0.85em;
         opacity: 0.75;
       }
       .visually-hidden {
@@ -137,7 +141,7 @@
   </head>
   <body>
     <div id="stage">
-      <canvas id="game" width="768" height="512" aria-label="Hostel 13 game view"></canvas>
+      <canvas id="game" aria-label="Hostel 13 game view"></canvas>
 
       <!-- Dialog box with optional speaker name (Requirement 3.3 / 8.1) -->
       <div id="dialog" class="overlay hidden" role="dialog" aria-label="Dialog">
