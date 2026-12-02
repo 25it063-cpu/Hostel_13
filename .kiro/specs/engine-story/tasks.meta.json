@@ -69,6 +69,37 @@
         "chatSessionId": "sess_34acd740-3311-4fb6-a629-35d7d9562980",
         "timestamp": 1796210216401
       }
+    ],
+    "2.1 Add `start()`, intro lines, room entry text and HUD objective to the engine": [
+      {
+        "executionId": "745dbf41-89db-4dc6-8c84-0e989d05c80f",
+        "chatSessionId": "sess_c7fe6071-f7a1-4ec5-936e-bf3669c846c6",
+        "timestamp": 1796210340459
+      },
+      {
+        "executionId": "745dbf41-89db-4dc6-8c84-0e989d05c80f",
+        "chatSessionId": "sess_c7fe6071-f7a1-4ec5-936e-bf3669c846c6",
+        "timestamp": 1796210454070
+      }
+    ],
+    "2.2 Write example tests for intro, entry text and HUD": [
+      {
+        "executionId": "745dbf41-89db-4dc6-8c84-0e989d05c80f",
+        "chatSessionId": "sess_c7fe6071-f7a1-4ec5-936e-bf3669c846c6",
+        "timestamp": 1796210454680
+      },
+      {
+        "executionId": "745dbf41-89db-4dc6-8c84-0e989d05c80f",
+        "chatSessionId": "sess_c7fe6071-f7a1-4ec5-936e-bf3669c846c6",
+        "timestamp": 1796210539633
+      }
+    ],
+    "2. Intro lines, entry text and HUD objective": [
+      {
+        "executionId": "745dbf41-89db-4dc6-8c84-0e989d05c80f",
+        "chatSessionId": "sess_c7fe6071-f7a1-4ec5-936e-bf3669c846c6",
+        "timestamp": 1796210539759
+      }
     ]
   }
 }

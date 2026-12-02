@@ -38,7 +38,7 @@ export type WraithEvent =
   | { type: "move_completed"; from: Tile; to: Tile }
   | { type: "move_blocked"; attempted: Tile; facing: Direction }
   | { type: "room_changed"; roomId: string; entryPoint: string; firstVisit: boolean }
-  | { type: "state_changed" }
+  | { type: "state_changed"; hudText?: string }
   // engine-puzzles (Stage 2) — additive members:
   | { type: "dialog_text"; objectId: string; speaker?: string; text: string; lineIndex?: number; lineCount?: number }
   | { type: "dialog_advanced"; objectId: string; lineIndex: number }
@@ -324,4 +324,7 @@ export interface EngineWorld {
 
   /** Reset to the initial state derived from the level. */
   restart(): void;
+
+  /** Begin a new game: emits intro lines and start-room entry text. */
+  start(): void;
 }

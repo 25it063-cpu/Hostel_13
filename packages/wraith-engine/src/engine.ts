@@ -27,6 +27,7 @@ import {
   createSession,
   InteractionSession,
 } from "./interaction.js";
+import { selectVariant, applySetFlags } from "./variants.js";
 import { checkItemLock, tryCode, tryAnswer, isUnlocked } from "./locks.js";
 
 // ---------------------------------------------------------------------------
@@ -94,6 +95,9 @@ export function createEngineWorld(level: Level): EngineWorld {
             entryPoint: result.transition.entryPointName,
             firstVisit: result.transition.firstVisit,
           });
+          if (result.transition.entryLines) {
+            beginNarration("entry", result.transition.entryLines, result.transition.entrySetFlags ?? []);
+          }
         }
         break;
       }
@@ -101,7 +105,11 @@ export function createEngineWorld(level: Level): EngineWorld {
       case "interact":
       case "advance_dialog": {
         // advance_dialog is an alias for interact (design: reuse E to advance).
-        handleInteract();
+        if (isNarrating()) {
+          advanceNarration();
+        } else {
+          handleInteract();
+        }
         break;
       }
 
@@ -129,6 +137,92 @@ export function createEngineWorld(level: Level): EngineWorld {
         // Unknown action type — ignore without mutating state (Requirement 6.3).
         break;
     }
+    emitHudIfChanged();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Narration (intro lines, room entry text) and HUD (engine-story task 2.1)
+  // ---------------------------------------------------------------------------
+
+  const NARRATION_IDS = ["intro", "entry"];
+
+  function isNarrating(): boolean {
+    return (
+      session.dialog !== undefined && NARRATION_IDS.includes(session.dialog.objectId)
+    );
+  }
+
+  /** Open a conversation from fixed lines and show the first line. */
+  function beginNarration(objectId: string, lines: string[], setFlags: string[]): void {
+    if (lines.length === 0) return;
+    session.activeLock = undefined;
+    session.dialog = { objectId, lineIndex: 0, lines: [...lines], setFlags };
+    bus.emit({
+      type: "dialog_text",
+      objectId,
+      text: lines[0],
+      lineIndex: 0,
+      lineCount: lines.length,
+    });
+  }
+
+  /** Show the next narration line; the press past the last line closes it. */
+  function advanceNarration(): void {
+    const d = session.dialog!;
+    const next = d.lineIndex + 1;
+    if (next >= d.lines.length) {
+      session.dialog = undefined;
+      bus.emit({ type: "dialog_advanced", objectId: d.objectId, lineIndex: d.lines.length });
+      return;
+    }
+    d.lineIndex = next;
+    bus.emit({
+      type: "dialog_text",
+      objectId: d.objectId,
+      text: d.lines[next],
+      lineIndex: next,
+      lineCount: d.lines.length,
+    });
+    bus.emit({ type: "dialog_advanced", objectId: d.objectId, lineIndex: next });
+  }
+
+  function computeHud(): string {
+    if (!level.hudObjectives) return "";
+    const v = selectVariant(level.hudObjectives, current);
+    if (!v) return "";
+    const text = v.text as string | string[];
+    return Array.isArray(text) ? text.join(" ") : text;
+  }
+
+  let lastHud = "";
+
+  function emitState(): void {
+    lastHud = computeHud();
+    bus.emit({ type: "state_changed", hudText: lastHud });
+  }
+
+  function emitHudIfChanged(): void {
+    if (computeHud() !== lastHud) emitState();
+  }
+
+  /** Begin a game: intro lines followed by the start room's entry text. */
+  function start(): void {
+    const lines: string[] = [...(level.introLines ?? [])];
+    let setFlags: string[] = [];
+    const room = level.rooms.find((r) => r.id === current.currentRoomId);
+    if (room?.entryText) {
+      const next: GameState = { ...current, flags: [...current.flags] };
+      const variant = selectVariant(room.entryText, next);
+      if (variant) {
+        const text = variant.text as string | string[];
+        lines.push(...(Array.isArray(text) ? text : [text]));
+        setFlags = [...(variant.setFlags ?? [])];
+        applySetFlags(variant, next);
+        current = next;
+      }
+    }
+    emitState();
+    beginNarration("intro", lines, setFlags);
   }
 
   // ---------------------------------------------------------------------------
@@ -389,7 +483,7 @@ export function createEngineWorld(level: Level): EngineWorld {
     }
     current = deepClone(saved);
     session = createSession();
-    bus.emit({ type: "state_changed" });
+    emitState();
   }
 
   // ---------------------------------------------------------------------------
@@ -399,7 +493,7 @@ export function createEngineWorld(level: Level): EngineWorld {
   function restart(): void {
     current = deepClone(frozenInitial);
     session = createSession();
-    bus.emit({ type: "state_changed" });
+    start(); // emits state_changed (with HUD) then the intro lines
   }
 
   // ---------------------------------------------------------------------------
@@ -415,6 +509,7 @@ export function createEngineWorld(level: Level): EngineWorld {
     save,
     restore,
     restart,
+    start,
   };
 }
 

@@ -9,6 +9,7 @@ import {
   DoorObject,
 } from "./types.js";
 import { ensureRoomState } from "./state.js";
+import { selectVariant, applySetFlags } from "./variants.js";
 
 // ---------------------------------------------------------------------------
 // TransitionResult — returned to callers so Task 6 can emit events
@@ -20,6 +21,10 @@ export type TransitionResult = {
   entryPointName: string;
   /** Whether this was the first visit to the target room. */
   firstVisit: boolean;
+  /** Entry text lines of the target room; set on first visit only. */
+  entryLines?: string[];
+  /** Flags set by the chosen entry text variant (already applied to state). */
+  entrySetFlags?: string[];
 };
 
 // ---------------------------------------------------------------------------
@@ -89,9 +94,25 @@ export function applyRoomTransition(
   // Ensure a RoomState entry for the target room (lazy creation).
   ensureRoomState(nextState, exit.targetRoom);
 
+  // Entry text: first visit only (visitedRooms), variant chosen once.
+  let entryLines: string[] | undefined;
+  let entrySetFlags: string[] | undefined;
+  if (firstVisit && targetRoom.entryText) {
+    nextState.flags = [...nextState.flags];
+    const variant = selectVariant(targetRoom.entryText, nextState);
+    if (variant) {
+      const text = variant.text as string | string[];
+      entryLines = Array.isArray(text) ? [...text] : [text];
+      entrySetFlags = [...(variant.setFlags ?? [])];
+      applySetFlags(variant, nextState);
+    }
+  }
+
   return {
     state: nextState,
     entryPointName: entryPoint.name,
     firstVisit,
+    entryLines,
+    entrySetFlags,
   };
 }

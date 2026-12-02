@@ -30,8 +30,8 @@ Implementation is in TypeScript, in `packages/wraith-engine` and `apps/hostel-13
     - Flags persist until `restart()`, and `save()` and `restore()` roundtrip flags.
     - _Requirements: 10.1, 10.2, 10.4, 10.5_
 
-- [ ] 2. Intro lines, entry text and HUD objective
-  - [ ] 2.1 Add `start()`, intro lines, room entry text and HUD objective to the engine
+- [x] 2. Intro lines, entry text and HUD objective
+  - [x] 2.1 Add `start()`, intro lines, room entry text and HUD objective to the engine
     - In `engine.ts`, add `EngineWorld.start()`. It builds one conversation in `session.dialog` from `level.introLines` followed by the start room's `Room.entryText` (first visit), so that `advance_dialog` (E) steps through the lines one at a time. Emit each line as a `dialog_text` event (with `lineIndex` and `lineCount`). No intro lines and no entry text means no conversation.
     - In `transition.ts`, show `Room.entryText` once, on the first visit only, using `visitedRooms`. Store it in `session.dialog` as a conversation, so `advance_dialog` (E) steps through it line by line.
     - Recompute the HUD text with `selectVariant(level.hudObjectives, state)` and emit it on `state_changed`. Use empty text when `hudObjectives` is absent.
@@ -39,7 +39,7 @@ Implementation is in TypeScript, in `packages/wraith-engine` and `apps/hostel-13
     - `restart()` and `restore()` reset `session` and the finished flag. `restart()` then calls `start()` again.
     - _Requirements: 11.1, 11.2, 11.3_
 
-  - [ ] 2.2 Write example tests for intro, entry text and HUD
+  - [x] 2.2 Write example tests for intro, entry text and HUD
     - Intro lines are emitted by `start()` and after `restart()`, before any input. None are emitted when `introLines` is absent.
     - Entry text is shown once per room visit history.
     - HUD objective updates as flags, items and locks change, and is empty when absent.

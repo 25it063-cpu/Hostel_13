@@ -292,6 +292,9 @@ engine.on((ev) => {
   redraw();
 });
 
+// Begin the game after the bus subscription so intro lines are received.
+engine.start();
+
 // --- Keyboard handler (app owns DOM, engine never touches it) -------------
 
 window.addEventListener("keydown", (e: KeyboardEvent) => {
