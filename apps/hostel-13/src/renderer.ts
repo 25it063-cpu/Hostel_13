@@ -103,10 +103,71 @@ function drawSprite(
   ctx.restore();
   return true;
 }
+export interface PauseMenuView {
+  options: readonly string[];
+  selected: number;
+}
+
+/** Dim the room and draw the pause menu (Cyber-Haunt palette). Expects the
+ *  context translated by (ox, oy), as inside drawRoom. */
+function drawPauseMenu(
+  ctx: CanvasRenderingContext2D,
+  menu: PauseMenuView,
+  ox: number,
+  oy: number,
+  cssW: number,
+  cssH: number
+): void {
+  ctx.save();
+  ctx.fillStyle = "rgba(7,6,13,0.75)";
+  ctx.fillRect(-ox, -oy, cssW, cssH);
+
+  const u = Math.max(0.6, Math.min(cssW, cssH) / 600);
+  const w = 280 * u;
+  const rowH = 44 * u;
+  const h = 70 * u + menu.options.length * rowH;
+  const x = -ox + (cssW - w) / 2;
+  const y = -oy + (cssH - h) / 2;
+
+  ctx.shadowColor = "#00f0ff";
+  ctx.shadowBlur = 16 * u;
+  ctx.fillStyle = "#0a1a2a";
+  ctx.fillRect(x, y, w, h);
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = "#00f0ff";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(x, y, w, h);
+
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = `bold ${22 * u}px monospace`;
+  ctx.fillStyle = "#ff00ff";
+  ctx.fillText("PAUSED", x + w / 2, y + 32 * u);
+
+  ctx.font = `bold ${18 * u}px monospace`;
+  menu.options.forEach((label, i) => {
+    const cy = y + 70 * u + i * rowH + rowH / 2 - 6 * u;
+    if (i === menu.selected) {
+      ctx.fillStyle = "rgba(255,0,255,0.2)";
+      ctx.fillRect(x + 16 * u, cy - rowH / 2 + 4 * u, w - 32 * u, rowH - 8 * u);
+      ctx.strokeStyle = "#ff00ff";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(x + 16 * u, cy - rowH / 2 + 4 * u, w - 32 * u, rowH - 8 * u);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText(`> ${label} <`, x + w / 2, cy);
+    } else {
+      ctx.fillStyle = "#00f0ff";
+      ctx.fillText(label, x + w / 2, cy);
+    }
+  });
+  ctx.restore();
+}
+
 export function drawRoom(
   ctx: CanvasRenderingContext2D,
   state: GameState,
-  level: Level
+  level: Level,
+  pauseMenu?: PauseMenuView | null
 ): void {
   const room: Room = level.rooms.find((r) => r.id === state.currentRoomId)!;
 
@@ -123,7 +184,7 @@ export function drawRoom(
   const W = room.width * cell;
   const H = room.height * cell;
   ctx.translate(ox, oy);
-  lastDraw = () => drawRoom(ctx, state, level);
+  lastDraw = () => drawRoom(ctx, state, level, pauseMenu);
 
   // --- background (covers the full window, not just the room) ---
   ctx.fillStyle = "#07060d";
@@ -348,4 +409,6 @@ export function drawRoom(
   ctx.fillStyle = "rgba(0,240,255,0.6)";
   ctx.fillText(room.id.replace(/_/g, " ").toUpperCase(), 8, 20);
   ctx.restore();
+
+  if (pauseMenu) drawPauseMenu(ctx, pauseMenu, ox, oy, cssW, cssH);
 }

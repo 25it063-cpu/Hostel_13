@@ -30,6 +30,7 @@ import {
 } from "./ui.js";
 import { handleKeypadKey } from "./keypad.js";
 import { handleQuizKey, clampQuizIndex } from "./quiz.js";
+import { handlePauseKey, PAUSE_OPTIONS } from "./pause.js";
 
 // --- Canvas setup ---
 const canvas = document.getElementById("game") as HTMLCanvasElement | null;
@@ -179,8 +180,28 @@ function setUi(next: AppUi): void {
   syncDom();
 }
 
+// Pause menu selection (app-side; null = closed). Never part of GameState.
+let pauseSelected: number | null = null;
+
 function redraw(): void {
-  drawRoom(ctx!, engine.state as GameState, level);
+  drawRoom(
+    ctx!,
+    engine.state as GameState,
+    level,
+    pauseSelected === null
+      ? null
+      : { options: PAUSE_OPTIONS, selected: pauseSelected }
+  );
+}
+
+/** Restart path shared by the win screen and the pause menu. */
+function restartGame(): void {
+  clockStart = Date.now();
+  ui = createUi();
+  pauseSelected = null;
+  engine.restart();
+  syncDom();
+  redraw();
 }
 
 // --- Engine events → UI + redraw -------------------------------------------
@@ -324,6 +345,34 @@ engine.start();
 // --- Keyboard handler (app owns DOM, engine never touches it) -------------
 
 window.addEventListener("keydown", (e: KeyboardEvent) => {
+  if (pauseSelected !== null) {
+    // Pause menu open: it owns the keyboard; movement/interact are ignored.
+    e.preventDefault();
+    const result = handlePauseKey(pauseSelected, e.key);
+    if (result.kind === "moved") {
+      pauseSelected = result.selected;
+      announce(PAUSE_OPTIONS[pauseSelected]);
+      redraw();
+    } else if (result.kind === "resume" || (result.kind === "choose" && result.option === "Resume")) {
+      pauseSelected = null;
+      announce("Game resumed.");
+      redraw();
+    } else if (result.kind === "choose") {
+      restartGame();
+      // Keep any intro dialog announcement the restart produced.
+      announce(`Game restarted. ${announcerEl.textContent ?? ""}`.trim());
+    }
+    return;
+  }
+
+  if (e.key === "Escape" && ui.overlay === null) {
+    e.preventDefault();
+    pauseSelected = 0;
+    announce(`Paused. ${PAUSE_OPTIONS[0]} selected. Use up and down, Enter to choose, Escape to resume.`);
+    redraw();
+    return;
+  }
+
   const route = routeKey(e.key, ui);
 
   if (route === "ignore") {
@@ -349,10 +398,7 @@ window.addEventListener("keydown", (e: KeyboardEvent) => {
   const key = e.key;
   if (ui.overlay === "win") {
     // Enter restarts: reset the app clock, close the screen, restart engine.
-    clockStart = Date.now();
-    ui = createUi();
-    engine.restart();
-    syncDom();
+    restartGame();
     return;
   }
   if (key === "i" || key === "I") {
