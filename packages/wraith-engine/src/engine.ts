@@ -278,12 +278,9 @@ export function createEngineWorld(level: Level): EngineWorld {
   /** Notes and terminals: always the LAST (default, condition-less)
    *  variant; never removed, readable repeatedly (Requirement 3.5). */
   function handleReadable(obj: NoteObject | TerminalObject): void {
-    session.dialog = undefined;
     session.activeLock = undefined;
-    const variant = obj.variants[obj.variants.length - 1];
-    const text = Array.isArray(variant.text)
-      ? variant.text.join("\n")
-      : variant.text;
+    const text = (session.dialog?.lines ?? []).join("\n");
+    session.dialog = undefined;
     bus.emit({ type: "dialog_text", objectId: obj.id, text });
   }
 
@@ -296,14 +293,16 @@ export function createEngineWorld(level: Level): EngineWorld {
    *  characterId in another room has its own variants and progress
    *  (Requirement 3.7). */
   function handleGhost(ghost: GhostObject): void {
-    const variant = ghost.variants[ghost.variants.length - 1];
-    const lines = Array.isArray(variant.text) ? variant.text : [variant.text];
+    // Lines were chosen once when the conversation started (interact).
+    const lines = session.dialog?.lines ?? [];
 
     session.activeLock = undefined;
 
     const open =
-      session.dialog !== undefined && session.dialog.objectId === ghost.id;
-    const nextIndex = open ? session.dialog!.lineIndex + 1 : 0;
+      session.dialog !== undefined &&
+      session.dialog.objectId === ghost.id &&
+      session.dialog.lineIndex >= 0;
+    const nextIndex = session.dialog ? session.dialog.lineIndex + 1 : 0;
 
     if (nextIndex >= lines.length) {
       // Press past the last line: close the dialogue.  The closing
@@ -318,7 +317,7 @@ export function createEngineWorld(level: Level): EngineWorld {
       return;
     }
 
-    session.dialog = { objectId: ghost.id, lineIndex: nextIndex };
+    session.dialog!.lineIndex = nextIndex;
 
     bus.emit({
       type: "dialog_text",

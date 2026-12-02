@@ -89,6 +89,9 @@ export {
 } from "./inventory.js";
 export type { InventoryEntry } from "./inventory.js";
 
+// engine-story stage — conditional text
+export { matches, selectVariant, applySetFlags } from "./variants.js";
+
 // engine-puzzles stage — locks
 export {
   isUnlocked,

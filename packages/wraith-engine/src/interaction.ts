@@ -18,8 +18,10 @@ import {
   NoteObject,
   TerminalObject,
   GhostObject,
+  TextVariant,
 } from "./types.js";
 import { pickup } from "./inventory.js";
+import { selectVariant, applySetFlags } from "./variants.js";
 
 // ---------------------------------------------------------------------------
 // Direction deltas (same mapping as movement.ts)
@@ -46,6 +48,10 @@ export type InteractionSession = {
   dialog?: {
     objectId: string;
     lineIndex: number;
+    /** Lines of the variant chosen when the conversation started. */
+    lines: string[];
+    /** Flags of the chosen variant (already applied at selection). */
+    setFlags: string[];
   };
   /** The locked door (keypad or quiz) the player is currently answering. */
   activeLock?: {
@@ -57,6 +63,30 @@ export type InteractionSession = {
 /** A freshly reset session. */
 export function createSession(): InteractionSession {
   return {};
+}
+
+/**
+ * Select a variant once, store its lines and setFlags in session.dialog and
+ * apply setFlags.  Returns the new state.  An empty variant list yields no
+ * lines and never throws.
+ */
+function startConversation(
+  objectId: string,
+  variants: TextVariant[],
+  state: GameState,
+  session: InteractionSession
+): GameState {
+  const next: GameState = { ...state, flags: [...state.flags] };
+  const variant = selectVariant(variants, next);
+  const text = variant?.text ?? [];
+  session.dialog = {
+    objectId,
+    lineIndex: -1, // no line shown yet
+    lines: Array.isArray(text) ? [...text] : [text],
+    setFlags: [...(variant?.setFlags ?? [])],
+  };
+  if (variant) applySetFlags(variant, next);
+  return next;
 }
 
 // ---------------------------------------------------------------------------
@@ -161,15 +191,22 @@ export function interact(
     }
 
     case "note": {
-      return { state, session, outcome: { kind: "note", note: target as NoteObject } };
+      const next = startConversation(target.id, target.variants, state, session);
+      return { state: next, session, outcome: { kind: "note", note: target as NoteObject } };
     }
 
     case "terminal": {
-      return { state, session, outcome: { kind: "terminal", terminal: target as TerminalObject } };
+      const next = startConversation(target.id, target.variants, state, session);
+      return { state: next, session, outcome: { kind: "terminal", terminal: target as TerminalObject } };
     }
 
     case "ghost": {
-      return { state, session, outcome: { kind: "ghost", ghost: target as GhostObject } };
+      // An open conversation with this ghost continues with its stored lines.
+      const open = session.dialog?.objectId === target.id;
+      const next = open
+        ? state
+        : startConversation(target.id, target.variants, state, session);
+      return { state: next, session, outcome: { kind: "ghost", ghost: target as GhostObject } };
     }
 
     default: {
