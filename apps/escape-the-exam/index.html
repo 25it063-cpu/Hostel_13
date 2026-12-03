@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Hostel 13</title>
+    <title>Escape the Exam</title>
     <style>
       html,
       body {
@@ -57,8 +57,7 @@
         max-height: 100%;
         overflow: auto;
       }
-      #keypad-overlay,
-      #quiz-overlay {
+      #keypad-overlay {
         top: 0;
         left: 50%;
         transform: translateX(-50%);
@@ -76,32 +75,203 @@
         margin: 0.6em 0;
         text-align: center;
       }
-      #keypad-feedback,
-      #quiz-feedback {
+      #keypad-feedback {
         min-height: 1.3em;
         color: #ff6a6a;
         font-size: 0.85em;
         margin-bottom: 0.3em;
       }
+      /* --- Exam paper overlay --- */
+      #quiz-overlay {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(3, 8, 10, 0.72);
+        font-family: "Segoe Print", "Bradley Hand", "Comic Sans MS", "Chalkboard SE", cursive;
+        font-size: max(14px, 2vmin);
+        outline: none;
+      }
+      #quiz-overlay.hidden {
+        display: none;
+      }
+      #paper {
+        position: relative;
+        width: min(36em, 92vw);
+        max-height: 92vh;
+        overflow: auto;
+        padding: 1.6em 2em 1.4em 3em;
+        color: #1c2a4a;
+        background:
+          linear-gradient(90deg, transparent 2.3em, rgba(200, 60, 60, 0.55) 2.3em, rgba(200, 60, 60, 0.55) calc(2.3em + 2px), transparent calc(2.3em + 2px)),
+          repeating-linear-gradient(#f6f1dd 0, #f6f1dd 1.7em, #bcd0e6 1.7em, #bcd0e6 calc(1.7em + 1px));
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.7);
+        transform: rotate(-0.6deg);
+        border-radius: 2px;
+      }
+      #paper .speaker {
+        display: block;
+        color: #8a3b1a;
+        font-weight: bold;
+      }
+      #paper p {
+        margin: 0 0 0.4em;
+        white-space: pre-wrap;
+      }
+      #quiz-prompt {
+        font-size: 1.25em;
+        font-weight: bold;
+        margin: 0.2em 3em 0.3em 0 !important;
+      }
+      #quiz-message {
+        font-size: 0.8em;
+        opacity: 0.75;
+      }
       #quiz-options {
         list-style: none;
-        margin: 0.6em 0;
+        margin: 0.5em 0;
         padding: 0;
       }
       #quiz-options li {
-        padding: 0.45em 0.6em;
-        border: 1px solid transparent;
-        border-radius: 4px;
-        margin-bottom: 0.15em;
+        cursor: pointer;
+        padding: 0.25em 0.5em;
+        border-radius: 6px;
+        border: 2px solid transparent;
       }
+      #quiz-options li:hover,
       #quiz-options li.selected {
-        border-color: #00f0ff;
-        background: rgba(0, 240, 255, 0.12);
-        color: #00f0ff;
-        font-weight: bold;
+        border-color: #1c2a4a;
+        background: rgba(28, 42, 74, 0.08);
       }
-      #quiz-options li.selected::before {
-        content: "\25B8 ";
+      #quiz-feedback {
+        min-height: 1.4em;
+        color: #c01818;
+        font-size: 0.9em;
+        margin-bottom: 0.3em;
+      }
+      #paper .hint {
+        font-size: 0.7em;
+        opacity: 0.6;
+      }
+      #timer-ring {
+        position: absolute;
+        top: 0.8em;
+        right: 1em;
+        width: 3.6em;
+        height: 3.6em;
+        transform: rotate(-90deg);
+      }
+      #timer-ring circle {
+        fill: none;
+        stroke-width: 5;
+      }
+      #timer-ring .bg {
+        stroke: rgba(28, 42, 74, 0.18);
+      }
+      #timer-fg {
+        stroke: #1c2a4a;
+        stroke-linecap: round;
+        stroke-dasharray: 163.36;
+      }
+      #timer-ring.low #timer-fg {
+        stroke: #c01818;
+      }
+      #timer-text {
+        position: absolute;
+        top: 0.8em;
+        right: 1em;
+        width: 3.6em;
+        height: 3.6em;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 1.1em;
+      }
+      #stamp {
+        position: absolute;
+        right: 12%;
+        top: 38%;
+        font-size: 5em;
+        font-weight: bold;
+        pointer-events: none;
+        opacity: 0;
+        font-family: Impact, "Arial Black", sans-serif;
+      }
+      #stamp.correct {
+        opacity: 0.88;
+        color: #1a8a3a;
+        border: 0.08em solid #1a8a3a;
+        border-radius: 0.15em;
+        padding: 0 0.15em;
+        transform: rotate(-14deg);
+        animation: stamp-in 0.28s ease-out;
+      }
+      #stamp.wrong {
+        opacity: 0.9;
+        color: #d01818;
+        font-family: "Segoe Print", "Bradley Hand", cursive;
+        transform: rotate(-6deg);
+        animation: stamp-in 0.28s ease-out;
+      }
+      @keyframes stamp-in {
+        from { transform: scale(2.4) rotate(-14deg); opacity: 0; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #stamp.correct, #stamp.wrong { animation: none; }
+      }
+      #marks-hud {
+        position: absolute;
+        top: 0.6em;
+        right: 0.8em;
+        padding: 0.25em 0.7em;
+        font-family: monospace;
+        font-size: max(12px, 1.6vmin);
+        font-weight: bold;
+        color: #ffd36a;
+        background: rgba(7, 6, 13, 0.7);
+        border: 1px solid rgba(255, 176, 0, 0.6);
+        border-radius: 4px;
+      }
+      #marks-hud.low {
+        color: #ff6a6a;
+        border-color: #ff6a6a;
+      }
+      #failed-overlay {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.6em;
+        background: rgba(20, 0, 0, 0.88);
+        color: #ff6a6a;
+        font-family: monospace;
+        text-align: center;
+      }
+      #failed-overlay.hidden {
+        display: none;
+      }
+      #failed-overlay h2 {
+        margin: 0;
+        font-size: 5vmin;
+        letter-spacing: 0.3em;
+      }
+      #failed-overlay p {
+        margin: 0;
+        color: #d8f6ff;
+      }
+      #failed-retry {
+        font: inherit;
+        font-size: 1.1em;
+        padding: 0.5em 1.2em;
+        color: #07060d;
+        background: #ffb000;
+        border: 0;
+        border-radius: 4px;
+        cursor: pointer;
       }
       #inventory-overlay h2 {
         margin: 0 0 0.6em;
@@ -137,11 +307,51 @@
         white-space: nowrap;
         border: 0;
       }
+
+      /* --- title / menu flow --- */
+      #title-root { position: fixed; inset: 0; z-index: 100; background: #05070f; color: #f4f0e4;
+        font-family: "Segoe Print", "Bradley Hand", "Chalkboard SE", "Comic Sans MS", cursive; }
+      #title-root.hidden, #title-menu.hidden, #title-note.hidden, #credits.hidden,
+      #settings.hidden, #confirm.hidden, #bank.hidden { display: none; }
+      #title-root.over-game { background: rgba(5, 7, 15, 0.82); }
+      #title-root.over-game #title-canvas { display: none; }
+      #title-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+      #title-menu, #confirm .row, #settings .col { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+      #title-menu { position: absolute; left: 0; right: 0; top: 50%; }
+      #title-note { position: absolute; left: 0; right: 0; bottom: 6%; text-align: center; opacity: 0.8; min-height: 1.4em; }
+      .chalk-btn { min-width: 260px; padding: 10px 24px; font: inherit; font-size: 1.15rem; letter-spacing: 0.12em;
+        color: #f4f0e4; background: rgba(10, 14, 28, 0.55); border: 2px dashed rgba(244, 240, 228, 0.55);
+        border-radius: 6px; cursor: pointer; }
+      .chalk-btn:hover:not(:disabled), .chalk-btn:focus-visible { outline: none; background: rgba(244, 240, 228, 0.16);
+        border-style: solid; border-color: #fff; text-shadow: 0 0 8px rgba(255, 255, 240, 0.8); }
+      .chalk-btn:disabled { opacity: 0.35; cursor: default; }
+      #credits, #settings, #confirm { position: absolute; inset: 0; }
+      #credits { overflow: hidden; text-align: center; }
+      #credits-roll { position: absolute; left: 0; right: 0; top: 0; padding: 0 1rem; font-size: 1.4rem; line-height: 2.2; }
+      #credits-roll p { margin: 0; }
+      #credits-roll .c-h { font-size: 1.9rem; letter-spacing: 0.15em; color: #fff; }
+      #credits-roll .c-todo { color: #ffd37a; border: 1px dashed #ffd37a; display: inline-block; padding: 0 1rem; }
+      #credits-back { position: absolute; left: 16px; top: 16px; min-width: 0; font-size: 1rem; z-index: 1; }
+      #settings, #confirm { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; }
+      #settings.hidden, #confirm.hidden, #bank.hidden { display: none; }
+      #settings label { display: flex; gap: 12px; align-items: center; justify-content: space-between; min-width: 320px; }
+      #settings input[type="range"] { width: 180px; }
+      #bank { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; padding: 16px; overflow-y: auto; }
+      #bank.hidden { display: none; }
+      #bank-drop { width: min(520px, 90vw); padding: 28px 16px; border: 2px dashed rgba(244, 240, 228, 0.55); border-radius: 8px; background: rgba(10, 14, 28, 0.55); }
+      #bank-drop.over { border-style: solid; border-color: #fff; background: rgba(244, 240, 228, 0.16); }
+      #bank-status { min-height: 1.4em; margin: 0; }
+      #bank-errors, #bank-preview { width: min(560px, 90vw); text-align: left; margin: 0; padding-left: 1.2rem; max-height: 22vh; overflow-y: auto; font-size: 0.95rem; }
+      #bank-errors { color: #ff9a8a; }
+      #bank .row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+      #bank-back { position: absolute; left: 16px; top: 16px; min-width: 0; font-size: 1rem; }
+      #bank-file { display: none; }      #fade { position: fixed; inset: 0; z-index: 200; background: #000; opacity: 0; pointer-events: none; transition: opacity 350ms ease; }
+      #fade.on { opacity: 1; pointer-events: auto; }
     </style>
   </head>
   <body>
     <div id="stage">
-      <canvas id="game" aria-label="Hostel 13 game view"></canvas>
+      <canvas id="game" aria-label="Escape the Exam game view"></canvas>
 
       <!-- Dialog box with optional speaker name (Requirement 3.3 / 8.1) -->
       <div id="dialog" class="overlay hidden" role="dialog" aria-label="Dialog">
@@ -167,13 +377,21 @@
       </div>
 
       <!-- Four-option multiple-choice quiz overlay (Requirements 8.4, 8.5) -->
-      <div id="quiz-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Question" tabindex="-1">
-        <span id="quiz-speaker" class="speaker"></span>
-        <p id="quiz-message"></p>
-        <p id="quiz-prompt"></p>
-        <ul id="quiz-options"></ul>
-        <p id="quiz-feedback"></p>
-        <span class="hint">Arrows or 1–4 to choose &nbsp;·&nbsp; Enter to submit &nbsp;·&nbsp; Esc to leave</span>
+      <div id="quiz-overlay" class="hidden" role="dialog" aria-modal="true" aria-label="Exam question" tabindex="-1">
+        <div id="paper">
+          <svg id="timer-ring" viewBox="0 0 60 60" aria-hidden="true">
+            <circle class="bg" cx="30" cy="30" r="26"></circle>
+            <circle id="timer-fg" cx="30" cy="30" r="26"></circle>
+          </svg>
+          <span id="timer-text" aria-hidden="true">25</span>
+          <span id="quiz-speaker" class="speaker"></span>
+          <p id="quiz-message"></p>
+          <p id="quiz-prompt"></p>
+          <ul id="quiz-options"></ul>
+          <p id="quiz-feedback"></p>
+          <div id="stamp" aria-hidden="true"></div>
+          <span class="hint">A–D or click to answer &nbsp;·&nbsp; 25 seconds &nbsp;·&nbsp; wrong or late: −10 marks &nbsp;·&nbsp; Esc to leave</span>
+        </div>
       </div>
 
       <!-- Win screen: win text, moves, elapsed time; Enter restarts -->
@@ -183,8 +401,60 @@
         <span class="hint">Enter to play again</span>
       </div>
 
+      <div id="marks-hud" aria-label="Marks">MARKS 100</div>
+      <!-- Failed screen: retry restarts the current room only -->
+      <div id="failed-overlay" class="hidden" role="alertdialog" aria-modal="true" aria-label="Failed">
+        <h2>FAILED</h2>
+        <p>You ran out of marks.</p>
+        <button id="failed-retry" type="button">Retry this room with 50 marks (Enter)</button>
+      </div>
       <!-- Aria-live region announcing important events (Requirement 8.7) -->
-      <div id="announcer" class="visually-hidden" aria-live="polite"></div>
+      <div id="title-root" role="main">
+      <canvas id="title-canvas" aria-hidden="true"></canvas>
+      <h1 class="visually-hidden">Escape the Exam</h1>
+      <nav id="title-menu" aria-label="Main menu">
+        <button id="btn-play" class="chalk-btn" type="button">PLAY</button>
+        <button id="btn-resume" class="chalk-btn" type="button">RESUME</button>
+        <button id="btn-bank" class="chalk-btn" type="button">LOAD QUESTION BANK</button>
+        <button id="btn-credits" class="chalk-btn" type="button">CREDITS</button>
+        <button id="btn-settings" class="chalk-btn" type="button">SETTINGS</button>
+      </nav>
+      <p id="title-note" role="status"></p>
+      <section id="credits" class="hidden" aria-label="Credits">
+        <button id="credits-back" class="chalk-btn" type="button">&lt; BACK (Esc)</button>
+        <div id="credits-roll"></div>
+      </section>
+      <section id="settings" class="hidden" aria-label="Settings">
+        <h2>SETTINGS</h2>
+        <div class="col">
+          <label>Music volume <input id="set-music" type="range" min="0" max="100" /></label>
+          <label>Sound volume <input id="set-sound" type="range" min="0" max="100" /></label>
+          <label>Mute (M) <input id="set-mute" type="checkbox" /></label>
+        </div>
+        <button id="settings-back" class="chalk-btn" type="button">BACK (Esc)</button>
+      </section>
+      <section id="bank" class="hidden" aria-label="Load question bank">
+        <button id="bank-back" class="chalk-btn" type="button">&lt; BACK (Esc)</button>
+        <div id="bank-drop">Drop a .csv file here<br />or <button id="bank-pick" class="chalk-btn" type="button">CHOOSE FILE</button></div>
+        <input id="bank-file" type="file" accept=".csv,text/csv" />
+        <p id="bank-status" role="status"></p>
+        <ul id="bank-errors"></ul>
+        <ol id="bank-preview"></ol>
+        <div class="row">
+          <button id="bank-play" class="chalk-btn" type="button" disabled>PLAY WITH THIS BANK</button>
+          <button id="bank-sample" class="chalk-btn" type="button">Download sample CSV</button>
+          <button id="bank-demo" class="chalk-btn" type="button">Play with demo questions</button>
+        </div>
+      </section>      <section id="confirm" class="hidden" role="alertdialog" aria-label="Start a new game?">
+        <p>Starting a new game erases your saved progress.</p>
+        <div class="row">
+          <button id="confirm-yes" class="chalk-btn" type="button">ERASE AND START</button>
+          <button id="confirm-no" class="chalk-btn" type="button">CANCEL</button>
+        </div>
+      </section>
+    </div>
+    <div id="fade"></div>
+    <div id="announcer" class="visually-hidden" aria-live="polite"></div>
     </div>
     <script type="module" src="/src/main.ts"></script>
   </body>

@@ -1,0 +1,1962 @@
+{
+  "startRoom": "entrance",
+  "startPosition": {
+    "col": 5,
+    "row": 5
+  },
+  "introLines": [
+    "You fell asleep in the exam hall. It is midnight. The school is not empty.",
+    "The Invigilator says nobody leaves until every paper is passed. He roasts wrong answers.",
+    "Find the gate key. Read notes, then answer the doors. WASD to move, E to interact."
+  ],
+  "winTextLines": [
+    "EXAM COMPLETE. RESULT: PASS (BARELY).",
+    "THE SCHOOL HAS BEEN COMMITTED. NO ROLLBACK AVAILABLE.",
+    "PLEASE COLLECT YOUR CERTIFICATE. IT IS BLANK."
+  ],
+  "hudObjectives": [
+    {
+      "conditions": [
+        {
+          "lock": "door_exam_gate",
+          "unlocked": true
+        }
+      ],
+      "text": "Step through the Exit."
+    },
+    {
+      "conditions": [
+        {
+          "lock": "door_exam_drawer",
+          "unlocked": true
+        }
+      ],
+      "text": "Answer the Exit's question. Check the Answer Sheet."
+    },
+    {
+      "conditions": [
+        {
+          "lock": "door_office_exit",
+          "unlocked": true
+        }
+      ],
+      "text": "Final Exam: read the Rules, then open the drawer."
+    },
+    {
+      "conditions": [
+        {
+          "flag": "truth_read",
+          "set": true
+        }
+      ],
+      "text": "Tell the door: what did the Principal forget?"
+    },
+    {
+      "conditions": [
+        {
+          "flag": "log_read",
+          "set": true
+        }
+      ],
+      "text": "Read the Truth Note again. It has changed."
+    },
+    {
+      "conditions": [
+        {
+          "lock": "door_c2_exit",
+          "unlocked": true
+        }
+      ],
+      "text": "Principal's Office: read the terminal, then the note."
+    },
+    {
+      "conditions": [
+        {
+          "lock": "door_c2_alcove",
+          "unlocked": true
+        }
+      ],
+      "text": "Answer the top door to leave Classroom 2."
+    },
+    {
+      "conditions": [
+        {
+          "lock": "door_lib_exit",
+          "unlocked": true
+        }
+      ],
+      "text": "Classroom 2: read the board and notes, then the corridor."
+    },
+    {
+      "conditions": [
+        {
+          "lock": "door_c1_exit",
+          "unlocked": true
+        }
+      ],
+      "text": "Library: find 3 books. Catalogue gives the order."
+    },
+    {
+      "conditions": [
+        {
+          "lock": "door_c1_alcove",
+          "unlocked": true
+        }
+      ],
+      "text": "Answer the top door to leave Classroom 1."
+    },
+    {
+      "conditions": [
+        {
+          "lock": "door_gate",
+          "unlocked": true
+        }
+      ],
+      "text": "Classroom 1: read the board and notes, then the corridor."
+    },
+    {
+      "conditions": [
+        {
+          "item": "item_gate_key",
+          "carried": true
+        }
+      ],
+      "text": "Use the Rusty Gate Key on the east gate."
+    },
+    {
+      "text": "Find the gate key. Talk to the Invigilator."
+    }
+  ],
+  "rooms": [
+    {
+      "id": "entrance",
+      "width": 12,
+      "height": 8,
+      "walls": [
+        {
+          "col": 0,
+          "row": 0
+        },
+        {
+          "col": 1,
+          "row": 0
+        },
+        {
+          "col": 2,
+          "row": 0
+        },
+        {
+          "col": 3,
+          "row": 0
+        },
+        {
+          "col": 4,
+          "row": 0
+        },
+        {
+          "col": 5,
+          "row": 0
+        },
+        {
+          "col": 6,
+          "row": 0
+        },
+        {
+          "col": 7,
+          "row": 0
+        },
+        {
+          "col": 8,
+          "row": 0
+        },
+        {
+          "col": 9,
+          "row": 0
+        },
+        {
+          "col": 10,
+          "row": 0
+        },
+        {
+          "col": 11,
+          "row": 0
+        },
+        {
+          "col": 0,
+          "row": 1
+        },
+        {
+          "col": 11,
+          "row": 1
+        },
+        {
+          "col": 0,
+          "row": 2
+        },
+        {
+          "col": 11,
+          "row": 2
+        },
+        {
+          "col": 0,
+          "row": 3
+        },
+        {
+          "col": 11,
+          "row": 3
+        },
+        {
+          "col": 0,
+          "row": 4
+        },
+        {
+          "col": 11,
+          "row": 4
+        },
+        {
+          "col": 0,
+          "row": 5
+        },
+        {
+          "col": 11,
+          "row": 5
+        },
+        {
+          "col": 0,
+          "row": 6
+        },
+        {
+          "col": 11,
+          "row": 6
+        },
+        {
+          "col": 0,
+          "row": 7
+        },
+        {
+          "col": 1,
+          "row": 7
+        },
+        {
+          "col": 2,
+          "row": 7
+        },
+        {
+          "col": 3,
+          "row": 7
+        },
+        {
+          "col": 4,
+          "row": 7
+        },
+        {
+          "col": 5,
+          "row": 7
+        },
+        {
+          "col": 6,
+          "row": 7
+        },
+        {
+          "col": 7,
+          "row": 7
+        },
+        {
+          "col": 8,
+          "row": 7
+        },
+        {
+          "col": 9,
+          "row": 7
+        },
+        {
+          "col": 10,
+          "row": 7
+        },
+        {
+          "col": 11,
+          "row": 7
+        }
+      ],
+      "objects": [
+        {
+          "id": "inv_entrance",
+          "type": "ghost",
+          "position": {
+            "col": 7,
+            "row": 1
+          },
+          "characterId": "invigilator",
+          "variants": [
+            {
+              "conditions": [
+                {
+                  "item": "item_gate_key",
+                  "carried": true
+                }
+              ],
+              "text": [
+                "You found the key! Try not to look so surprised.",
+                "The gate is on the east wall. Go on. Be brave."
+              ]
+            },
+            {
+              "text": [
+                "Welcome, student. I'm the Invigilator. You fell asleep in my exam.",
+                "Find the rusty key. Bottom-left corner, under the old lantern.",
+                "Then unlock the east gate. Pens are optional. Brains are not."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "note_sign",
+          "type": "note",
+          "position": {
+            "col": 6,
+            "row": 3
+          },
+          "variants": [
+            {
+              "text": "NIGHT NOTICE: Exam begins at midnight. Latecomers will be haunted. The gate key hides under the old lantern, bottom-left. Please do not feed the Invigilator marks."
+            }
+          ]
+        },
+        {
+          "id": "terminal_timetable",
+          "type": "terminal",
+          "position": {
+            "col": 4,
+            "row": 3
+          },
+          "variants": [
+            {
+              "text": "TIMETABLE: 12:00 Paper 1, Chapter 1. 12:30 Library. 1:00 Paper 2, Chapter 2. 1:30 Principal. 2:00 Final Exam. Lunch: cancelled."
+            }
+          ]
+        },
+        {
+          "id": "item_gate_key",
+          "type": "item",
+          "position": {
+            "col": 1,
+            "row": 6
+          },
+          "name": "Rusty Gate Key",
+          "description": "Cold and rusty. It smells like old exam papers."
+        },
+        {
+          "id": "item_lucky_pen",
+          "type": "item",
+          "position": {
+            "col": 10,
+            "row": 6
+          },
+          "name": "Lucky Pen",
+          "description": "Writes only the letter B. Not lucky. Still yours."
+        },
+        {
+          "id": "door_gate",
+          "type": "door",
+          "position": {
+            "col": 10,
+            "row": 4
+          },
+          "targetRoom": "classroom1",
+          "targetEntryPoint": "from_entrance",
+          "lock": {
+            "type": "item",
+            "requiredItemId": "item_gate_key",
+            "consumed": false,
+            "lockedMessage": "The gate is chained shut. A rusty key would help. Try the bottom-left corner.",
+            "lockedSpeaker": "School Gate"
+          }
+        }
+      ],
+      "entryPoints": [
+        {
+          "name": "from_start",
+          "position": {
+            "col": 5,
+            "row": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": "classroom1",
+      "width": 12,
+      "height": 8,
+      "walls": [
+        {
+          "col": 0,
+          "row": 0
+        },
+        {
+          "col": 1,
+          "row": 0
+        },
+        {
+          "col": 2,
+          "row": 0
+        },
+        {
+          "col": 3,
+          "row": 0
+        },
+        {
+          "col": 4,
+          "row": 0
+        },
+        {
+          "col": 5,
+          "row": 0
+        },
+        {
+          "col": 6,
+          "row": 0
+        },
+        {
+          "col": 7,
+          "row": 0
+        },
+        {
+          "col": 8,
+          "row": 0
+        },
+        {
+          "col": 9,
+          "row": 0
+        },
+        {
+          "col": 10,
+          "row": 0
+        },
+        {
+          "col": 11,
+          "row": 0
+        },
+        {
+          "col": 0,
+          "row": 1
+        },
+        {
+          "col": 4,
+          "row": 1
+        },
+        {
+          "col": 6,
+          "row": 1
+        },
+        {
+          "col": 11,
+          "row": 1
+        },
+        {
+          "col": 0,
+          "row": 2
+        },
+        {
+          "col": 4,
+          "row": 2
+        },
+        {
+          "col": 6,
+          "row": 2
+        },
+        {
+          "col": 11,
+          "row": 2
+        },
+        {
+          "col": 0,
+          "row": 3
+        },
+        {
+          "col": 4,
+          "row": 3
+        },
+        {
+          "col": 6,
+          "row": 3
+        },
+        {
+          "col": 11,
+          "row": 3
+        },
+        {
+          "col": 0,
+          "row": 4
+        },
+        {
+          "col": 11,
+          "row": 4
+        },
+        {
+          "col": 0,
+          "row": 5
+        },
+        {
+          "col": 11,
+          "row": 5
+        },
+        {
+          "col": 0,
+          "row": 6
+        },
+        {
+          "col": 11,
+          "row": 6
+        },
+        {
+          "col": 0,
+          "row": 7
+        },
+        {
+          "col": 1,
+          "row": 7
+        },
+        {
+          "col": 2,
+          "row": 7
+        },
+        {
+          "col": 3,
+          "row": 7
+        },
+        {
+          "col": 4,
+          "row": 7
+        },
+        {
+          "col": 5,
+          "row": 7
+        },
+        {
+          "col": 6,
+          "row": 7
+        },
+        {
+          "col": 7,
+          "row": 7
+        },
+        {
+          "col": 8,
+          "row": 7
+        },
+        {
+          "col": 9,
+          "row": 7
+        },
+        {
+          "col": 10,
+          "row": 7
+        },
+        {
+          "col": 11,
+          "row": 7
+        }
+      ],
+      "objects": [
+        {
+          "id": "door_c1_alcove",
+          "type": "door",
+          "position": {
+            "col": 5,
+            "row": 3
+          },
+          "lock": {
+            "type": "question",
+            "prompt": "Which key uniquely identifies each row in a table?",
+            "options": [
+              "Foreign key",
+              "Primary key",
+              "Skeleton key",
+              "Monkey key"
+            ],
+            "correctIndex": 1,
+            "hint": "The Chapter 1 Board explains keys.",
+            "lockedMessage": "The corridor door wants a Chapter 1 answer. Read the Board first.",
+            "lockedSpeaker": "Corridor Door",
+            "wrongMessage": "Wrong. Even a skeleton key knows better. Check the Chapter 1 Board.",
+            "wrongSpeaker": "Invigilator",
+            "answerSourceIds": [
+              "note_c1_board"
+            ]
+          }
+        },
+        {
+          "id": "door_c1_exit",
+          "type": "door",
+          "position": {
+            "col": 5,
+            "row": 1
+          },
+          "targetRoom": "library",
+          "targetEntryPoint": "from_classroom1",
+          "lock": {
+            "type": "question",
+            "prompt": "A row in a table is also called a...?",
+            "options": [
+              "Attribute",
+              "Schema",
+              "Tuple",
+              "Index"
+            ],
+            "correctIndex": 2,
+            "hint": "The Revision Notes name rows and columns.",
+            "lockedMessage": "The exit wants one more Chapter 1 answer. Check the Revision Notes.",
+            "lockedSpeaker": "Library Door",
+            "wrongMessage": "Incorrect. A column would be proud, but no. Check the Revision Notes.",
+            "wrongSpeaker": "Invigilator",
+            "answerSourceIds": [
+              "note_c1_notes"
+            ]
+          }
+        },
+        {
+          "id": "inv_c1",
+          "type": "ghost",
+          "position": {
+            "col": 8,
+            "row": 4
+          },
+          "characterId": "invigilator",
+          "variants": [
+            {
+              "conditions": [
+                {
+                  "lock": "door_c1_alcove",
+                  "unlocked": true
+                }
+              ],
+              "text": [
+                "Corridor's open. One more Chapter 1 question on the top door.",
+                "Reread the notes on the right. Cheating is called revision."
+              ]
+            },
+            {
+              "text": [
+                "Chapter 1: Database Basics. Read the Board and the Notes first.",
+                "Then answer the corridor door. Wrong answers will be mocked.",
+                "Professionally."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "note_c1_board",
+          "type": "note",
+          "position": {
+            "col": 2,
+            "row": 2
+          },
+          "variants": [
+            {
+              "text": "CHAPTER 1 BOARD: A DBMS is software that manages databases. A PRIMARY KEY uniquely identifies each row in a table. One row, one key."
+            }
+          ]
+        },
+        {
+          "id": "note_c1_notes",
+          "type": "note",
+          "position": {
+            "col": 9,
+            "row": 2
+          },
+          "variants": [
+            {
+              "text": "REVISION NOTES: A table has rows and columns. A row is a TUPLE. A column is an ATTRIBUTE. SQL's SELECT command reads data."
+            }
+          ]
+        },
+        {
+          "id": "terminal_c1",
+          "type": "terminal",
+          "position": {
+            "col": 2,
+            "row": 5
+          },
+          "variants": [
+            {
+              "text": "ATTENDANCE: 0 students present. 1 student asleep. 14 ghosts. Marks will be deducted for snoring."
+            }
+          ]
+        }
+      ],
+      "entryPoints": [
+        {
+          "name": "from_entrance",
+          "position": {
+            "col": 5,
+            "row": 5
+          }
+        }
+      ],
+      "entryText": [
+        {
+          "text": "Chalk dust floats in the dark. A blackboard whispers your name."
+        },
+        {
+          "text": "Goal: read the board and notes, then open the corridor doors."
+        }
+      ]
+    },
+    {
+      "id": "library",
+      "width": 12,
+      "height": 8,
+      "walls": [
+        {
+          "col": 0,
+          "row": 0
+        },
+        {
+          "col": 1,
+          "row": 0
+        },
+        {
+          "col": 2,
+          "row": 0
+        },
+        {
+          "col": 3,
+          "row": 0
+        },
+        {
+          "col": 4,
+          "row": 0
+        },
+        {
+          "col": 5,
+          "row": 0
+        },
+        {
+          "col": 6,
+          "row": 0
+        },
+        {
+          "col": 7,
+          "row": 0
+        },
+        {
+          "col": 8,
+          "row": 0
+        },
+        {
+          "col": 9,
+          "row": 0
+        },
+        {
+          "col": 10,
+          "row": 0
+        },
+        {
+          "col": 11,
+          "row": 0
+        },
+        {
+          "col": 0,
+          "row": 1
+        },
+        {
+          "col": 11,
+          "row": 1
+        },
+        {
+          "col": 0,
+          "row": 2
+        },
+        {
+          "col": 11,
+          "row": 2
+        },
+        {
+          "col": 0,
+          "row": 3
+        },
+        {
+          "col": 11,
+          "row": 3
+        },
+        {
+          "col": 0,
+          "row": 4
+        },
+        {
+          "col": 11,
+          "row": 4
+        },
+        {
+          "col": 0,
+          "row": 5
+        },
+        {
+          "col": 11,
+          "row": 5
+        },
+        {
+          "col": 0,
+          "row": 6
+        },
+        {
+          "col": 11,
+          "row": 6
+        },
+        {
+          "col": 0,
+          "row": 7
+        },
+        {
+          "col": 1,
+          "row": 7
+        },
+        {
+          "col": 2,
+          "row": 7
+        },
+        {
+          "col": 3,
+          "row": 7
+        },
+        {
+          "col": 4,
+          "row": 7
+        },
+        {
+          "col": 5,
+          "row": 7
+        },
+        {
+          "col": 6,
+          "row": 7
+        },
+        {
+          "col": 7,
+          "row": 7
+        },
+        {
+          "col": 8,
+          "row": 7
+        },
+        {
+          "col": 9,
+          "row": 7
+        },
+        {
+          "col": 10,
+          "row": 7
+        },
+        {
+          "col": 11,
+          "row": 7
+        }
+      ],
+      "objects": [
+        {
+          "id": "inv_lib",
+          "type": "ghost",
+          "position": {
+            "col": 7,
+            "row": 1
+          },
+          "characterId": "invigilator",
+          "variants": [
+            {
+              "conditions": [
+                {
+                  "lock": "door_lib_exit",
+                  "unlocked": true
+                }
+              ],
+              "text": [
+                "The exit unlocked. Impressive for someone who talks to books."
+              ]
+            },
+            {
+              "text": [
+                "Three glowing books hide the exit code.",
+                "Read the Catalogue first. Then take each bookmark page, in order."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "terminal_catalogue",
+          "type": "terminal",
+          "position": {
+            "col": 4,
+            "row": 3
+          },
+          "variants": [
+            {
+              "text": "LIBRARY CATALOGUE: Three glowing books open the exit. Read them in this order: Keys, Tables, Queries. Write down each bookmark page. Shush."
+            }
+          ]
+        },
+        {
+          "id": "note_book_keys",
+          "type": "note",
+          "position": {
+            "col": 2,
+            "row": 2
+          },
+          "variants": [
+            {
+              "text": "THE BOOK OF KEYS. A ribbon bookmark sticks out at page 4."
+            }
+          ]
+        },
+        {
+          "id": "note_book_tables",
+          "type": "note",
+          "position": {
+            "col": 9,
+            "row": 2
+          },
+          "variants": [
+            {
+              "text": "THE BOOK OF TABLES. A bookmark glows at page 2."
+            }
+          ]
+        },
+        {
+          "id": "note_book_queries",
+          "type": "note",
+          "position": {
+            "col": 2,
+            "row": 6
+          },
+          "variants": [
+            {
+              "text": "THE BOOK OF QUERIES. The bookmark is stuck at page 7."
+            }
+          ]
+        },
+        {
+          "id": "item_old_bookmark",
+          "type": "item",
+          "position": {
+            "col": 10,
+            "row": 6
+          },
+          "name": "Overdue Bookmark",
+          "description": "Thirteen years overdue. The fine is zero. The librarian's mercy is not."
+        },
+        {
+          "id": "door_lib_exit",
+          "type": "door",
+          "position": {
+            "col": 10,
+            "row": 4
+          },
+          "targetRoom": "classroom2",
+          "targetEntryPoint": "from_library",
+          "lock": {
+            "type": "code",
+            "correctCode": "427",
+            "lockedMessage": "The door wants a three-digit code. The Catalogue knows the order.",
+            "lockedSpeaker": "Library Door",
+            "wrongMessage": "The lock hisses. Wrong pages. Keys, Tables, Queries, in that order.",
+            "wrongSpeaker": "Library Door",
+            "answerSourceIds": [
+              "terminal_catalogue",
+              "note_book_keys",
+              "note_book_tables",
+              "note_book_queries"
+            ]
+          }
+        }
+      ],
+      "entryPoints": [
+        {
+          "name": "from_classroom1",
+          "position": {
+            "col": 5,
+            "row": 5
+          }
+        }
+      ],
+      "entryText": [
+        {
+          "text": "Shelves tower into the dark. Three books glow softly."
+        },
+        {
+          "text": "Goal: find the glowing books. The Catalogue gives the order."
+        }
+      ]
+    },
+    {
+      "id": "classroom2",
+      "width": 12,
+      "height": 8,
+      "walls": [
+        {
+          "col": 0,
+          "row": 0
+        },
+        {
+          "col": 1,
+          "row": 0
+        },
+        {
+          "col": 2,
+          "row": 0
+        },
+        {
+          "col": 3,
+          "row": 0
+        },
+        {
+          "col": 4,
+          "row": 0
+        },
+        {
+          "col": 5,
+          "row": 0
+        },
+        {
+          "col": 6,
+          "row": 0
+        },
+        {
+          "col": 7,
+          "row": 0
+        },
+        {
+          "col": 8,
+          "row": 0
+        },
+        {
+          "col": 9,
+          "row": 0
+        },
+        {
+          "col": 10,
+          "row": 0
+        },
+        {
+          "col": 11,
+          "row": 0
+        },
+        {
+          "col": 0,
+          "row": 1
+        },
+        {
+          "col": 4,
+          "row": 1
+        },
+        {
+          "col": 6,
+          "row": 1
+        },
+        {
+          "col": 11,
+          "row": 1
+        },
+        {
+          "col": 0,
+          "row": 2
+        },
+        {
+          "col": 4,
+          "row": 2
+        },
+        {
+          "col": 6,
+          "row": 2
+        },
+        {
+          "col": 11,
+          "row": 2
+        },
+        {
+          "col": 0,
+          "row": 3
+        },
+        {
+          "col": 4,
+          "row": 3
+        },
+        {
+          "col": 6,
+          "row": 3
+        },
+        {
+          "col": 11,
+          "row": 3
+        },
+        {
+          "col": 0,
+          "row": 4
+        },
+        {
+          "col": 11,
+          "row": 4
+        },
+        {
+          "col": 0,
+          "row": 5
+        },
+        {
+          "col": 11,
+          "row": 5
+        },
+        {
+          "col": 0,
+          "row": 6
+        },
+        {
+          "col": 11,
+          "row": 6
+        },
+        {
+          "col": 0,
+          "row": 7
+        },
+        {
+          "col": 1,
+          "row": 7
+        },
+        {
+          "col": 2,
+          "row": 7
+        },
+        {
+          "col": 3,
+          "row": 7
+        },
+        {
+          "col": 4,
+          "row": 7
+        },
+        {
+          "col": 5,
+          "row": 7
+        },
+        {
+          "col": 6,
+          "row": 7
+        },
+        {
+          "col": 7,
+          "row": 7
+        },
+        {
+          "col": 8,
+          "row": 7
+        },
+        {
+          "col": 9,
+          "row": 7
+        },
+        {
+          "col": 10,
+          "row": 7
+        },
+        {
+          "col": 11,
+          "row": 7
+        }
+      ],
+      "objects": [
+        {
+          "id": "door_c2_alcove",
+          "type": "door",
+          "position": {
+            "col": 5,
+            "row": 3
+          },
+          "lock": {
+            "type": "question",
+            "prompt": "In an ER diagram, a rectangle represents a(n)...?",
+            "options": [
+              "Relationship",
+              "Entity",
+              "Attribute",
+              "Teacher"
+            ],
+            "correctIndex": 1,
+            "hint": "The ER Board says what each shape means.",
+            "lockedMessage": "The corridor door wants a Chapter 2 answer. Read the ER Board.",
+            "lockedSpeaker": "Corridor Door",
+            "wrongMessage": "Wrong shape, wrong answer. Check the ER Board.",
+            "wrongSpeaker": "Invigilator",
+            "answerSourceIds": [
+              "note_c2_er"
+            ]
+          }
+        },
+        {
+          "id": "door_c2_exit",
+          "type": "door",
+          "position": {
+            "col": 5,
+            "row": 1
+          },
+          "targetRoom": "office",
+          "targetEntryPoint": "from_classroom2",
+          "lock": {
+            "type": "question",
+            "prompt": "Which normal form removes partial dependency?",
+            "options": [
+              "1NF",
+              "3NF",
+              "2NF",
+              "BCNF"
+            ],
+            "correctIndex": 2,
+            "hint": "The Normalization Notes list what each form removes.",
+            "lockedMessage": "The exit wants one more Chapter 2 answer. Check the Normalization Notes.",
+            "lockedSpeaker": "Office Door",
+            "wrongMessage": "Not normal. Not even close. Check the Normalization Notes.",
+            "wrongSpeaker": "Invigilator",
+            "answerSourceIds": [
+              "note_c2_norm"
+            ]
+          }
+        },
+        {
+          "id": "inv_c2",
+          "type": "ghost",
+          "position": {
+            "col": 8,
+            "row": 4
+          },
+          "characterId": "invigilator",
+          "variants": [
+            {
+              "conditions": [
+                {
+                  "lock": "door_c2_alcove",
+                  "unlocked": true
+                }
+              ],
+              "text": [
+                "Corridor open. One more question on the top door.",
+                "Normalization Notes are on the right. Read them like your marks depend on it."
+              ]
+            },
+            {
+              "text": [
+                "Chapter 2: ER model and normalization. The board and the notes have the answers.",
+                "Two corridor doors. Two questions. Zero mercy."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "note_c2_er",
+          "type": "note",
+          "position": {
+            "col": 2,
+            "row": 2
+          },
+          "variants": [
+            {
+              "text": "ER BOARD: An ENTITY is a rectangle. An ATTRIBUTE is an oval. A RELATIONSHIP is a diamond. Draw neatly. Ghosts mark by shape."
+            }
+          ]
+        },
+        {
+          "id": "note_c2_norm",
+          "type": "note",
+          "position": {
+            "col": 9,
+            "row": 2
+          },
+          "variants": [
+            {
+              "text": "NORMALIZATION NOTES: 1NF means atomic values. 2NF removes partial dependency. 3NF removes transitive dependency. Remember: 2NF cuts partial ties."
+            }
+          ]
+        },
+        {
+          "id": "terminal_c2",
+          "type": "terminal",
+          "position": {
+            "col": 2,
+            "row": 5
+          },
+          "variants": [
+            {
+              "text": "TIMETABLE ERROR: Paper 2 started yesterday. Paper 2 starts tomorrow. Please panic evenly."
+            }
+          ]
+        }
+      ],
+      "entryPoints": [
+        {
+          "name": "from_library",
+          "position": {
+            "col": 5,
+            "row": 5
+          }
+        }
+      ],
+      "entryText": [
+        {
+          "text": "Another classroom. The clock on the wall runs backwards."
+        },
+        {
+          "text": "Goal: read the ER Board and the Notes, then open both corridor doors."
+        }
+      ]
+    },
+    {
+      "id": "office",
+      "width": 12,
+      "height": 8,
+      "walls": [
+        {
+          "col": 0,
+          "row": 0
+        },
+        {
+          "col": 1,
+          "row": 0
+        },
+        {
+          "col": 2,
+          "row": 0
+        },
+        {
+          "col": 3,
+          "row": 0
+        },
+        {
+          "col": 4,
+          "row": 0
+        },
+        {
+          "col": 5,
+          "row": 0
+        },
+        {
+          "col": 6,
+          "row": 0
+        },
+        {
+          "col": 7,
+          "row": 0
+        },
+        {
+          "col": 8,
+          "row": 0
+        },
+        {
+          "col": 9,
+          "row": 0
+        },
+        {
+          "col": 10,
+          "row": 0
+        },
+        {
+          "col": 11,
+          "row": 0
+        },
+        {
+          "col": 0,
+          "row": 1
+        },
+        {
+          "col": 11,
+          "row": 1
+        },
+        {
+          "col": 0,
+          "row": 2
+        },
+        {
+          "col": 11,
+          "row": 2
+        },
+        {
+          "col": 0,
+          "row": 3
+        },
+        {
+          "col": 11,
+          "row": 3
+        },
+        {
+          "col": 0,
+          "row": 4
+        },
+        {
+          "col": 11,
+          "row": 4
+        },
+        {
+          "col": 0,
+          "row": 5
+        },
+        {
+          "col": 11,
+          "row": 5
+        },
+        {
+          "col": 0,
+          "row": 6
+        },
+        {
+          "col": 11,
+          "row": 6
+        },
+        {
+          "col": 0,
+          "row": 7
+        },
+        {
+          "col": 1,
+          "row": 7
+        },
+        {
+          "col": 2,
+          "row": 7
+        },
+        {
+          "col": 3,
+          "row": 7
+        },
+        {
+          "col": 4,
+          "row": 7
+        },
+        {
+          "col": 5,
+          "row": 7
+        },
+        {
+          "col": 6,
+          "row": 7
+        },
+        {
+          "col": 7,
+          "row": 7
+        },
+        {
+          "col": 8,
+          "row": 7
+        },
+        {
+          "col": 9,
+          "row": 7
+        },
+        {
+          "col": 10,
+          "row": 7
+        },
+        {
+          "col": 11,
+          "row": 7
+        }
+      ],
+      "objects": [
+        {
+          "id": "inv_office",
+          "type": "ghost",
+          "position": {
+            "col": 8,
+            "row": 1
+          },
+          "characterId": "invigilator",
+          "variants": [
+            {
+              "conditions": [
+                {
+                  "lock": "door_office_exit",
+                  "unlocked": true
+                }
+              ],
+              "text": [
+                "Door open. The Final Exam hall is next. Bring a pen. Not that one."
+              ]
+            },
+            {
+              "conditions": [
+                {
+                  "flag": "truth_read",
+                  "set": true
+                }
+              ],
+              "text": [
+                "Yes. The Principal forgot something in his query. All students vanished. Awkward.",
+                "Tell the door what he forgot."
+              ]
+            },
+            {
+              "conditions": [
+                {
+                  "flag": "log_read",
+                  "set": true
+                }
+              ],
+              "text": [
+                "That log is not good. Reread the Truth Note beside it. It updates."
+              ]
+            },
+            {
+              "text": [
+                "The Principal's Office. Read the terminal first. Then the note.",
+                "Dramatic order matters."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "terminal_log",
+          "type": "terminal",
+          "position": {
+            "col": 4,
+            "row": 3
+          },
+          "variants": [
+            {
+              "conditions": [
+                {
+                  "flag": "truth_read",
+                  "set": true
+                }
+              ],
+              "text": "LOG ARCHIVED. QUERY: DELETE FROM students; WHERE CLAUSE: MISSING. STUDENTS REMAINING: 0. PRINCIPAL: SORRY."
+            },
+            {
+              "text": "PRINCIPAL'S LOG: 'Quick cleanup tonight. Typing: DELETE FROM students; ...' LAST ENTRY. Please read the Truth Note beside the terminal.",
+              "setFlags": [
+                "log_read"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "terminal_diary",
+          "type": "terminal",
+          "position": {
+            "col": 2,
+            "row": 2
+          },
+          "variants": [
+            {
+              "text": "PRINCIPAL'S DIARY: Dear diary, no one came to school today. Strange."
+            }
+          ]
+        },
+        {
+          "id": "note_truth",
+          "type": "note",
+          "position": {
+            "col": 6,
+            "row": 3
+          },
+          "variants": [
+            {
+              "conditions": [
+                {
+                  "flag": "log_read",
+                  "set": true
+                }
+              ],
+              "text": "TRUTH NOTE, updated: The Principal meant to delete one student. He forgot the WHERE clause, so all of them vanished. The school has been stuck on exam night ever since.",
+              "setFlags": [
+                "truth_read"
+              ]
+            },
+            {
+              "text": "TRUTH NOTE: Something happened to the students. Read the Principal's Log first."
+            }
+          ]
+        },
+        {
+          "id": "item_principal_glasses",
+          "type": "item",
+          "position": {
+            "col": 1,
+            "row": 6
+          },
+          "name": "Principal's Glasses",
+          "description": "Cracked. He lost these long before the query."
+        },
+        {
+          "id": "door_office_exit",
+          "type": "door",
+          "position": {
+            "col": 10,
+            "row": 4
+          },
+          "targetRoom": "exam",
+          "targetEntryPoint": "from_office",
+          "lock": {
+            "type": "question",
+            "prompt": "What did the Principal forget in his DELETE query?",
+            "options": [
+              "A semicolon",
+              "The WHERE clause",
+              "His coffee",
+              "The staff room key"
+            ],
+            "correctIndex": 1,
+            "hint": "The Truth Note names it. Read the Principal's Log first.",
+            "lockedMessage": "The door wants the truth. Read the terminal, then the Truth Note.",
+            "lockedSpeaker": "Exam Hall Door",
+            "wrongMessage": "Wrong. That is not what deleted the school. Reread the Truth Note.",
+            "wrongSpeaker": "Invigilator",
+            "answerSourceIds": [
+              "note_truth",
+              "terminal_log"
+            ]
+          }
+        }
+      ],
+      "entryPoints": [
+        {
+          "name": "from_classroom2",
+          "position": {
+            "col": 5,
+            "row": 5
+          }
+        }
+      ],
+      "entryText": [
+        {
+          "text": "A big desk, a cold lamp and a very guilty silence."
+        },
+        {
+          "text": "Goal: find out what happened to the school."
+        }
+      ]
+    },
+    {
+      "id": "exam",
+      "width": 12,
+      "height": 8,
+      "walls": [
+        {
+          "col": 0,
+          "row": 0
+        },
+        {
+          "col": 1,
+          "row": 0
+        },
+        {
+          "col": 2,
+          "row": 0
+        },
+        {
+          "col": 3,
+          "row": 0
+        },
+        {
+          "col": 4,
+          "row": 0
+        },
+        {
+          "col": 5,
+          "row": 0
+        },
+        {
+          "col": 6,
+          "row": 0
+        },
+        {
+          "col": 7,
+          "row": 0
+        },
+        {
+          "col": 8,
+          "row": 0
+        },
+        {
+          "col": 9,
+          "row": 0
+        },
+        {
+          "col": 10,
+          "row": 0
+        },
+        {
+          "col": 11,
+          "row": 0
+        },
+        {
+          "col": 0,
+          "row": 1
+        },
+        {
+          "col": 4,
+          "row": 1
+        },
+        {
+          "col": 6,
+          "row": 1
+        },
+        {
+          "col": 11,
+          "row": 1
+        },
+        {
+          "col": 0,
+          "row": 2
+        },
+        {
+          "col": 4,
+          "row": 2
+        },
+        {
+          "col": 6,
+          "row": 2
+        },
+        {
+          "col": 11,
+          "row": 2
+        },
+        {
+          "col": 0,
+          "row": 3
+        },
+        {
+          "col": 4,
+          "row": 3
+        },
+        {
+          "col": 6,
+          "row": 3
+        },
+        {
+          "col": 11,
+          "row": 3
+        },
+        {
+          "col": 0,
+          "row": 4
+        },
+        {
+          "col": 11,
+          "row": 4
+        },
+        {
+          "col": 0,
+          "row": 5
+        },
+        {
+          "col": 11,
+          "row": 5
+        },
+        {
+          "col": 0,
+          "row": 6
+        },
+        {
+          "col": 11,
+          "row": 6
+        },
+        {
+          "col": 0,
+          "row": 7
+        },
+        {
+          "col": 1,
+          "row": 7
+        },
+        {
+          "col": 2,
+          "row": 7
+        },
+        {
+          "col": 3,
+          "row": 7
+        },
+        {
+          "col": 4,
+          "row": 7
+        },
+        {
+          "col": 5,
+          "row": 7
+        },
+        {
+          "col": 6,
+          "row": 7
+        },
+        {
+          "col": 7,
+          "row": 7
+        },
+        {
+          "col": 8,
+          "row": 7
+        },
+        {
+          "col": 9,
+          "row": 7
+        },
+        {
+          "col": 10,
+          "row": 7
+        },
+        {
+          "col": 11,
+          "row": 7
+        }
+      ],
+      "objects": [
+        {
+          "id": "door_exam_drawer",
+          "type": "door",
+          "position": {
+            "col": 5,
+            "row": 3
+          },
+          "lock": {
+            "type": "question",
+            "prompt": "In ACID, what does the 'A' stand for?",
+            "options": [
+              "Atomicity",
+              "Availability",
+              "Authority",
+              "Absence"
+            ],
+            "correctIndex": 0,
+            "hint": "The Exam Rules spell out ACID.",
+            "lockedMessage": "The drawer wants an answer. The Exam Rules have it.",
+            "lockedSpeaker": "Exam Drawer",
+            "wrongMessage": "Wrong. The exam is not impressed. Read the Exam Rules.",
+            "wrongSpeaker": "Invigilator",
+            "answerSourceIds": [
+              "note_exam_rules"
+            ]
+          }
+        },
+        {
+          "id": "door_exam_gate",
+          "type": "door",
+          "position": {
+            "col": 5,
+            "row": 1
+          },
+          "targetRoom": "entrance",
+          "targetEntryPoint": "from_start",
+          "lock": {
+            "type": "question",
+            "prompt": "Which command makes changes permanent?",
+            "options": [
+              "ROLLBACK",
+              "COMMIT",
+              "UNDO",
+              "Hope"
+            ],
+            "correctIndex": 1,
+            "hint": "The Answer Sheet explains COMMIT and ROLLBACK.",
+            "lockedMessage": "The Exit wants one last answer. Read the Answer Sheet.",
+            "lockedSpeaker": "The Exit",
+            "wrongMessage": "The exit sighs. Try again. Read the Answer Sheet.",
+            "wrongSpeaker": "Invigilator",
+            "answerSourceIds": [
+              "note_exam_sheet"
+            ]
+          },
+          "winExit": true
+        },
+        {
+          "id": "inv_exam",
+          "type": "ghost",
+          "position": {
+            "col": 8,
+            "row": 4
+          },
+          "characterId": "invigilator",
+          "variants": [
+            {
+              "conditions": [
+                {
+                  "lock": "door_exam_gate",
+                  "unlocked": true
+                }
+              ],
+              "text": [
+                "Well done. Go. Before I add more homework."
+              ]
+            },
+            {
+              "conditions": [
+                {
+                  "lock": "door_exam_drawer",
+                  "unlocked": true
+                }
+              ],
+              "text": [
+                "The drawer opened. Now answer the Exit. COMMIT to your answer.",
+                "Read the Answer Sheet if you must."
+              ]
+            },
+            {
+              "text": [
+                "Final Exam. Two questions left. Read the Rules and the Answer Sheet.",
+                "Then open the corridor. No pressure. Some pressure."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "note_exam_rules",
+          "type": "note",
+          "position": {
+            "col": 2,
+            "row": 2
+          },
+          "variants": [
+            {
+              "text": "EXAM RULES: Transactions follow ACID: Atomicity, Consistency, Isolation, Durability. No talking. No ghosts. Too late for the ghosts."
+            }
+          ]
+        },
+        {
+          "id": "note_exam_sheet",
+          "type": "note",
+          "position": {
+            "col": 9,
+            "row": 2
+          },
+          "variants": [
+            {
+              "text": "ANSWER SHEET, smudged: COMMIT saves changes permanently. ROLLBACK undoes changes that were not committed yet. The Principal never rolled back."
+            }
+          ]
+        },
+        {
+          "id": "terminal_exam",
+          "type": "terminal",
+          "position": {
+            "col": 2,
+            "row": 5
+          },
+          "variants": [
+            {
+              "text": "FINAL EXAM: 2 questions remaining. Time left: yes. Please answer honestly. The exit is watching."
+            }
+          ]
+        }
+      ],
+      "entryPoints": [
+        {
+          "name": "from_office",
+          "position": {
+            "col": 5,
+            "row": 5
+          }
+        }
+      ],
+      "entryText": [
+        {
+          "text": "Rows of desks wait in the dark. One empty chair has your name."
+        },
+        {
+          "text": "Goal: answer the last two questions to unlock the exit."
+        }
+      ]
+    }
+  ]
+}

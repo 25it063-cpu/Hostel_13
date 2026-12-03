@@ -4,15 +4,15 @@ import { describe, it, expect } from "vitest";
 import { handlePauseKey, PAUSE_OPTIONS } from "./pause.js";
 
 describe("handlePauseKey", () => {
-  it("lists Resume then Restart", () => {
-    expect([...PAUSE_OPTIONS]).toEqual(["Resume", "Restart"]);
+  it("lists Resume, Settings, then Quit to Title", () => {
+    expect([...PAUSE_OPTIONS]).toEqual(["Resume", "Settings", "Quit to Title"]);
   });
 
   it("moves down with ArrowDown and S, clamped at the last option", () => {
     expect(handlePauseKey(0, "ArrowDown")).toEqual({ kind: "moved", selected: 1 });
     expect(handlePauseKey(0, "s")).toEqual({ kind: "moved", selected: 1 });
     expect(handlePauseKey(0, "S")).toEqual({ kind: "moved", selected: 1 });
-    expect(handlePauseKey(1, "ArrowDown")).toEqual({ kind: "moved", selected: 1 });
+    expect(handlePauseKey(2, "ArrowDown")).toEqual({ kind: "moved", selected: 2 });
   });
 
   it("moves up with ArrowUp and W, clamped at the first option", () => {
@@ -24,7 +24,8 @@ describe("handlePauseKey", () => {
 
   it("Enter chooses the selected option", () => {
     expect(handlePauseKey(0, "Enter")).toEqual({ kind: "choose", option: "Resume" });
-    expect(handlePauseKey(1, "Enter")).toEqual({ kind: "choose", option: "Restart" });
+    expect(handlePauseKey(1, "Enter")).toEqual({ kind: "choose", option: "Settings" });
+    expect(handlePauseKey(2, "Enter")).toEqual({ kind: "choose", option: "Quit to Title" });
   });
 
   it("Escape resumes", () => {
@@ -38,7 +39,7 @@ describe("handlePauseKey", () => {
   });
 
   it("clamps an out-of-range selection", () => {
-    expect(handlePauseKey(99, "Enter")).toEqual({ kind: "choose", option: "Restart" });
+    expect(handlePauseKey(99, "Enter")).toEqual({ kind: "choose", option: "Quit to Title" });
     expect(handlePauseKey(-3, "Enter")).toEqual({ kind: "choose", option: "Resume" });
   });
 });

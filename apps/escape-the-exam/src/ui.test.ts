@@ -30,9 +30,9 @@ describe("app ui overlay state", () => {
     let ui = createUi();
     ui = toggleInventory(ui);
     expect(ui.overlay).toBe("inventory");
-    ui = openDialog(ui, { speaker: "Byte", text: "Hello.", lineIndex: 0, lineCount: 3 });
+    ui = openDialog(ui, { speaker: "Invigilator", text: "Hello.", lineIndex: 0, lineCount: 3 });
     expect(ui.overlay).toBe("dialog");
-    expect(ui.dialog?.speaker).toBe("Byte");
+    expect(ui.dialog?.speaker).toBe("Invigilator");
     expect(ui.dialog?.lineCount).toBe(3);
   });
 
