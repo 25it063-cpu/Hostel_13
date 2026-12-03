@@ -263,6 +263,7 @@ export function createTitle(hooks: TitleHooks): TitleController {
     "dev-back": () => fade(() => showOnly("title")),
     "dev-linkedin": () => openLink("https://www.linkedin.com/in/mirdhula-sree-d"),
     "dev-star": () => openLink("https://github.com/25it063-cpu/wraith-engine-games"),
+    "dev-games": () => openLink("https://hostel-13.vercel.app"),
     "credits-back": () => fade(() => showOnly("title")),
     "settings-back": closeSettings,
     "confirm-yes": startNewGame,
