@@ -49,12 +49,6 @@ export function playIntroVideo(lines: readonly string[], onDuck: (on: boolean) =
       finish("skipped");
     };
     window.addEventListener("keydown", onKey, true);
-    const tick = (): void => {
-      if (done) return;
-      const c = captionAt(video.currentTime, lines);
-      caption.textContent = c.text;
-      raf = requestAnimationFrame(tick);
-    };
     try {
       onDuck(true);
       caption.textContent = "";
@@ -65,7 +59,6 @@ export function playIntroVideo(lines: readonly string[], onDuck: (on: boolean) =
       video.addEventListener("ended", () => finish("played"));
       video.addEventListener("playing", () => {
         clearTimeout(timer);
-        raf = requestAnimationFrame(tick);
       });
       // Never hang on a stalled load.
       timer = setTimeout(() => finish("failed"), 6000);

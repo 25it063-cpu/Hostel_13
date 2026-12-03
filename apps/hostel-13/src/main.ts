@@ -12,7 +12,7 @@ import {
   type GameState,
 } from "wraith-engine";
 import hostelLevelJson from "./levels/hostel-13.json";
-import { drawRoom, startTransition, isTransitionActive } from "./renderer.js";
+import { drawRoom, startTransition, isTransitionActive, setRenderPaused } from "./renderer.js";
 import {
   type AppUi,
   createUi,
@@ -35,6 +35,8 @@ import { initAudio } from "./audio.js";
 import { createTitle } from "./title.js";
 import { playIntroVideo } from "./introVideo.js";
 import { fadeThrough, isFading } from "./fade.js";
+import { createEnding } from "./ending.js";
+import { DEVELOPER_URL, REPO_URL, ESCAPE_THE_EXAM_URL } from "./config.js";
 import { saveGame, loadGame, hasSave, clearSave } from "./save.js";
 
 // --- Canvas setup ---
@@ -189,6 +191,7 @@ function setUi(next: AppUi): void {
 let pauseSelected: number | null = null;
 
 function redraw(): void {
+  if (phase === "intro" || phase === "title") return; // nothing draws behind the intro video or title
   drawRoom(
     ctx!,
     engine.state as GameState,
@@ -201,7 +204,7 @@ function redraw(): void {
 }
 
 /** Which screen owns the keyboard: the title, the intro cutscene or the game. */
-let phase: "title" | "intro" | "game" = "title";
+let phase: "title" | "intro" | "game" | "ending" = "title";
 
 /** Restart path shared by the win screen and the pause menu. */
 function restartGame(): void {
@@ -214,7 +217,29 @@ function restartGame(): void {
   redraw();
 }
 
-// --- Engine events → UI + redraw -------------------------------------------
+const ending = createEnding({
+  playAgain: () => { phase = "game"; restartGame(); },
+  backToTitle: () => goToTitle(false),
+});
+
+/**
+ * Leave the game for the title screen. Stops the render loop and music, closes every
+ * overlay and the pause menu, and resets the engine. The save is never cleared;
+ * with `keepProgress` the current position is saved so RESUME continues from it.
+ */
+function goToTitle(keepProgress: boolean): void {
+  if (keepProgress && phase === "game") saveGame(engine.save());
+  phase = "title";
+  setRenderPaused(true);
+  audioCtl.halt();
+  engine.restart();
+  ui = createUi();
+  pauseSelected = null;
+  syncDom();
+  title.show();
+}
+
+// --- Engine events  → UI + redraw -------------------------------------------
 
 engine.on((ev) => {
   switch (ev.type) {
@@ -248,10 +273,14 @@ engine.on((ev) => {
     case "win_screen": {
       const elapsedMs = Date.now() - clockStart;
       clearSave();
-      ui = openWin(ui, { lines: ev.lines, moves: ev.moves, elapsedMs });
-      announce(
-        `${ev.lines.join(" ")} Moves: ${ev.moves}. Time: ${formatElapsed(elapsedMs)}. Press Enter to play again.`
-      );
+      announce(`${ev.lines.join(" ")} Time: ${formatElapsed(elapsedMs)}.`);
+      phase = "ending";
+      void ending.start({
+        winLines: ev.lines,
+        elapsedMs,
+        roomsCleared: level.rooms.length,
+        roomsTotal: level.rooms.length,
+      });
       break;
     }
 
@@ -374,6 +403,8 @@ window.addEventListener("keydown", (e: KeyboardEvent) => {
       pauseSelected = null;
       announce("Game resumed.");
       redraw();
+    } else if (result.kind === "choose" && result.option === "Back to Title") {
+      void fadeThrough(() => goToTitle(true));
     } else if (result.kind === "choose") {
       restartGame();
       // Keep any intro dialog announcement the restart produced.
@@ -416,6 +447,7 @@ window.addEventListener("keydown", (e: KeyboardEvent) => {
   const key = e.key;
   if (ui.overlay === "win") {
     // Enter restarts: reset the app clock, close the screen, restart engine.
+    if (key === "Escape") { void fadeThrough(() => goToTitle(false)); return; }
     restartGame();
     return;
   }
@@ -509,11 +541,19 @@ const title = createTitle({
   hasSave,
   onPlay: () => void startNewGame(),
   onResume: () => void resumeGame(),
+  onCredits: () => void ending.playCredits(() => title.show()),
+  onDeveloper: () => { window.open(DEVELOPER_URL, "_blank", "noopener,noreferrer"); },
+  onRepo: () => { window.open(REPO_URL, "_blank", "noopener,noreferrer"); },
+  // The link is added later: do nothing until config.ts has a real URL.
+  onEscapeTheExam: () => { if (ESCAPE_THE_EXAM_URL.startsWith("http")) window.open(ESCAPE_THE_EXAM_URL, "_blank", "noopener,noreferrer"); },
+  isMuted: () => audioCtl.isMuted(),
+  toggleMute: () => audioCtl.toggleMute(),
 });
 
 async function startNewGame(): Promise<void> {
   if (phase !== "title" || isFading()) return;
   phase = "intro";
+  setRenderPaused(true);
   clearSave();
   let playing: ReturnType<typeof playIntroVideo> | null = null;
   await fadeThrough(() => {
@@ -521,16 +561,11 @@ async function startNewGame(): Promise<void> {
     playing = playIntroVideo(level.introLines ?? [], audioCtl.duck);
   });
   const result = await playing!;
-  if (result === "played") {
-    await fadeThrough(() => {
-      introVideoEl.pause();
-      introCardEl.classList.remove("hidden");
-    });
-    await sleep(1600);
-  }
   await fadeThrough(() => {
     hideIntro();
     phase = "game";
+    setRenderPaused(false);
+    audioCtl.allow();
     // "failed" or "skipped": the engine's own intro dialog carries the story.
     restartGame();
   });
@@ -548,6 +583,8 @@ async function resumeGame(): Promise<void> {
       return;
     }
     title.hide();
+    audioCtl.allow();
+    setRenderPaused(false);
     clockStart = Date.now();
     ui = createUi();
     pauseSelected = null;

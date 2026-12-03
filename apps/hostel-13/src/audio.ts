@@ -15,6 +15,12 @@ export function musicVolume(ducked: boolean): number {
 export interface AudioControl {
   /** Lower the music while the intro video plays. */
   duck(on: boolean): void;
+  /** Allow the music to load and start (held back until the intro ends). */
+  allow(): void;
+  /** Stop the music and hold it back again (Back to Title). */
+  halt(): void;
+  isMuted(): boolean;
+  toggleMute(): void;
 }
 
 /**
@@ -24,6 +30,7 @@ export interface AudioControl {
 export function initAudio(announce: (text: string) => void): AudioControl {
   let audio: HTMLAudioElement | null = null;
   let started = false;
+  let allowed = false;
   let muted = false;
   let ducked = false;
   function start(): void {
@@ -40,11 +47,11 @@ export function initAudio(announce: (text: string) => void): AudioControl {
     }
   }
   window.addEventListener("pointerdown", () => {
-    if (!started) start();
+    if (allowed && !started) start();
   });
   window.addEventListener("keydown", (e: KeyboardEvent) => {
     try {
-      if (!started) start();
+      if (allowed && !started) start();
       if (e.key === "m" || e.key === "M") {
         muted = toggleMuted(muted);
         if (audio) audio.muted = muted;
@@ -55,6 +62,25 @@ export function initAudio(announce: (text: string) => void): AudioControl {
     }
   });
   return {
+    allow(): void {
+      allowed = true;
+      if (!started) start();
+    },
+    halt(): void {
+      allowed = false;
+      started = false;
+      if (audio) {
+        audio.pause();
+        audio.removeAttribute("src");
+        audio.load();
+        audio = null;
+      }
+    },
+    isMuted: () => muted,
+    toggleMute(): void {
+      muted = toggleMuted(muted);
+      if (audio) audio.muted = muted;
+    },
     duck(on: boolean): void {
       ducked = on;
       if (audio) audio.volume = musicVolume(on);

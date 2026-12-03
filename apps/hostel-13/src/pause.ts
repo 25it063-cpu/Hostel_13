@@ -1,7 +1,7 @@
 // pause.ts — pure selection logic for the keyboard-only pause menu.
 // No DOM, no engine imports.
 
-export const PAUSE_OPTIONS = ["Resume", "Restart"] as const;
+export const PAUSE_OPTIONS = ["Resume", "Restart", "Back to Title"] as const;
 export type PauseOption = (typeof PAUSE_OPTIONS)[number];
 
 export type PauseResult =

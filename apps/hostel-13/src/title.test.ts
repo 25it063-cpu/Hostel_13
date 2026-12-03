@@ -4,8 +4,8 @@ import { titleMenu, moveSelection, flicker } from "./title.js";
 
 describe("titleMenu", () => {
   it("shows RESUME only with a save", () => {
-    expect(titleMenu(false)).toEqual(["PLAY", "CREDITS"]);
-    expect(titleMenu(true)).toEqual(["PLAY", "RESUME", "CREDITS"]);
+    expect(titleMenu(false)).toEqual(["PLAY", "CREDITS", "SETTINGS", "WANNA KNOW THE DEVELOPER?"]);
+    expect(titleMenu(true)).toEqual(["PLAY", "RESUME", "CREDITS", "SETTINGS", "WANNA KNOW THE DEVELOPER?"]);
   });
 });
 

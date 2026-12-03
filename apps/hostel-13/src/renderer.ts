@@ -59,6 +59,7 @@ const reducedMotion = (): boolean =>
 
 // Renderer-only animation state (the engine position changes instantly).
 let rafId: number | null = null;
+let renderPaused = false;
 let slideRoomId: string | null = null;
 let slideTarget: { col: number; row: number } | null = null;
 let slideFrom = { col: 0, row: 0 };
@@ -84,8 +85,16 @@ export function isTransitionActive(): boolean {
   );
 }
 
+/** Pause/resume the renderer's animation loop (used while the intro video plays). */
+export function setRenderPaused(paused: boolean): void {
+  renderPaused = paused;
+  if (paused && rafId !== null) {
+    cancelAnimationFrame(rafId);
+    rafId = null;
+  }
+}
 function ensureLoop(): void {
-  if (rafId !== null || (reducedMotion() && !isTransitionActive())) return;
+  if (renderPaused || rafId !== null || (reducedMotion() && !isTransitionActive())) return;
   rafId = requestAnimationFrame(() => {
     rafId = null;
     lastDraw?.();

@@ -1,10 +1,11 @@
 // title.ts — neon title screen: code-drawn hostel scene, logo, PLAY / RESUME / CREDITS.
 // Pure DOM + canvas; knows nothing about the engine. main.ts supplies the hooks.
-export type TitleItem = "PLAY" | "RESUME" | "CREDITS";
+export type TitleItem = "PLAY" | "RESUME" | "CREDITS" | "SETTINGS" | "WANNA KNOW THE DEVELOPER?";
 
 /** Menu entries; RESUME only when a save exists. */
 export function titleMenu(hasSave: boolean): TitleItem[] {
-  return hasSave ? ["PLAY", "RESUME", "CREDITS"] : ["PLAY", "CREDITS"];
+  const tail: TitleItem[] = ["CREDITS", "SETTINGS", "WANNA KNOW THE DEVELOPER?"];
+  return hasSave ? ["PLAY", "RESUME", ...tail] : ["PLAY", ...tail];
 }
 
 /** Clamped selection movement for Up/Down/W/S; null for other keys. */
@@ -25,6 +26,12 @@ export interface TitleHooks {
   hasSave(): boolean;
   onPlay(): void;
   onResume(): void;
+  onCredits(): void;
+  onDeveloper(): void; // LinkedIn
+  onRepo(): void;
+  onEscapeTheExam(): void;
+  isMuted(): boolean;
+  toggleMute(): void;
 }
 export interface TitleController {
   show(): void;
@@ -41,6 +48,9 @@ const CREDITS = [
   "Thank you for staying. Please never return.",
 ];
 
+/** Buttons shown under "WANNA KNOW THE DEVELOPER?". */
+export const DEVELOPER_ITEMS = ["LINKEDIN", "STAR MY REPO", "ENJOY MY OTHER GAMES: ESCAPE THE EXAM", "BACK"];
+
 interface Particle { x: number; y: number; vx: number; vy: number; r: number; hue: string }
 
 export function createTitle(hooks: TitleHooks): TitleController {
@@ -55,7 +65,9 @@ export function createTitle(hooks: TitleHooks): TitleController {
   let open = false;
   let inCredits = false;
   let selected = 0;
-  let items: TitleItem[] = [];
+  let items: string[] = [];
+  let settingsOpen = false;
+  let developerOpen = false;
   let raf = 0;
   const colors = [C.cyan, C.purple, C.pink];
   const particles: Particle[] = Array.from({ length: 60 }, (_, i) => ({
@@ -65,7 +77,9 @@ export function createTitle(hooks: TitleHooks): TitleController {
   }));
 
   function buildMenu(): void {
-    items = titleMenu(hooks.hasSave());
+    items = developerOpen
+      ? DEVELOPER_ITEMS
+      : settingsOpen ? [`MUSIC: ${hooks.isMuted() ? "OFF" : "ON"}`, "BACK"] : titleMenu(hooks.hasSave());
     selected = Math.min(selected, items.length - 1);
     menuEl.innerHTML = "";
     items.forEach((item, i) => {
@@ -86,15 +100,35 @@ export function createTitle(hooks: TitleHooks): TitleController {
     creditsEl.classList.toggle("hidden", !on);
     menuEl.classList.toggle("hidden", on);
   }
-  function choose(item: TitleItem): void {
+  function choose(item: string): void {
+    if (developerOpen) {
+      if (item === "LINKEDIN") hooks.onDeveloper();
+      else if (item === "STAR MY REPO") hooks.onRepo();
+      else if (item === DEVELOPER_ITEMS[2]) hooks.onEscapeTheExam();
+      else { developerOpen = false; selected = 0; buildMenu(); }
+      return;
+    }
+    if (settingsOpen) {
+      if (item === "BACK") { settingsOpen = false; selected = 0; }
+      else hooks.toggleMute();
+      buildMenu();
+      return;
+    }
     if (item === "PLAY") hooks.onPlay();
     else if (item === "RESUME") hooks.onResume();
-    else setCredits(true);
+    else if (item === "CREDITS") hooks.onCredits();
+    else if (item === "SETTINGS") { settingsOpen = true; selected = 0; buildMenu(); }
+    else { developerOpen = true; selected = 0; buildMenu(); }
   }
   function onKey(e: KeyboardEvent): void {
     if (!open) return;
     if (inCredits) {
       if (e.key === "Escape" || e.key === "Enter" || e.key === " ") { e.preventDefault(); setCredits(false); }
+      return;
+    }
+    if (e.key === "Escape" && (developerOpen || settingsOpen)) {
+      e.preventDefault();
+      developerOpen = false; settingsOpen = false; selected = 0; buildMenu();
       return;
     }
     const next = moveSelection(selected, items.length, e.key);
@@ -211,6 +245,8 @@ export function createTitle(hooks: TitleHooks): TitleController {
     show(): void {
       open = true;
       selected = 0;
+      settingsOpen = false;
+      developerOpen = false;
       setCredits(false);
       buildMenu();
       root.classList.remove("hidden");
