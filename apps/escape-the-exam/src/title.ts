@@ -26,7 +26,7 @@ export interface TitleController {
   blocksGame(): boolean;
 }
 
-type Screen = "title" | "credits" | "settings" | "confirm" | "bank" | "none";
+type Screen = "title" | "credits" | "settings" | "dev" | "confirm" | "bank" | "none";
 
 const $ = (id: string): HTMLElement => document.getElementById(id)!;
 
@@ -40,6 +40,7 @@ export function createTitle(hooks: TitleHooks): TitleController {
   const creditsRoll = $("credits-roll");
   const settingsEl = $("settings");
   const confirmEl = $("confirm");
+  const devEl = $("dev");
   const bankEl = $("bank");
   const bankDrop = $("bank-drop");
   const bankFile = $("bank-file") as HTMLInputElement;
@@ -86,6 +87,7 @@ export function createTitle(hooks: TitleHooks): TitleController {
     creditsEl.classList.toggle("hidden", next !== "credits");
     settingsEl.classList.toggle("hidden", next !== "settings");
     confirmEl.classList.toggle("hidden", next !== "confirm");
+    devEl.classList.toggle("hidden", next !== "dev");
     bankEl.classList.toggle("hidden", next !== "bank");
     root.classList.toggle("hidden", next === "none");
     root.classList.toggle("over-game", overGame);
@@ -102,6 +104,8 @@ export function createTitle(hooks: TitleHooks): TitleController {
       sound.value = String(Math.round(s.sound * 100));
       mute.checked = s.muted;
       music.focus();
+    } else if (next === "dev") {
+      $("dev-linkedin").focus();
     } else if (next === "bank") {
       $("bank-pick").focus();
     } else if (next === "confirm") {
@@ -235,6 +239,9 @@ export function createTitle(hooks: TitleHooks): TitleController {
       fade(() => showOnly("title"));
     }
   }
+  function openLink(url: string): void {
+    window.open(url, "_blank", "noopener,noreferrer");
+  }
   const actions: Record<string, () => void> = {
     "btn-play": () => (hooks.hasSave() ? fade(() => showOnly("confirm")) : startNewGame()),
     "btn-resume": () =>
@@ -252,6 +259,10 @@ export function createTitle(hooks: TitleHooks): TitleController {
     "bank-demo": () => hooks.onUseDemo(),
     "btn-credits": () => fade(() => showOnly("credits")),
     "btn-settings": () => fade(() => showOnly("settings")),
+    "btn-dev": () => fade(() => showOnly("dev")),
+    "dev-back": () => fade(() => showOnly("title")),
+    "dev-linkedin": () => openLink("https://www.linkedin.com/in/mirdhula-sree-d"),
+    "dev-star": () => openLink("https://github.com/25it063-cpu/wraith-engine-games"),
     "credits-back": () => fade(() => showOnly("title")),
     "settings-back": closeSettings,
     "confirm-yes": startNewGame,
@@ -288,10 +299,11 @@ export function createTitle(hooks: TitleHooks): TitleController {
         else if (screen === "settings") closeSettings();
         else if (screen === "confirm") actions["confirm-no"]();
         else if (screen === "bank") actions["bank-back"]();
+        else if (screen === "dev") actions["dev-back"]();
         return;
       }
       if (screen === "settings" || screen === "bank") return; // native Tab / arrows / Space on sliders and checkbox
-      const container = screen === "title" ? menu : screen === "confirm" ? confirmEl : null;
+      const container = screen === "title" ? menu : screen === "confirm" ? confirmEl : screen === "dev" ? devEl : null;
       if (!container) return;
       const list = enabledButtons(container);
       const i = list.indexOf(document.activeElement as HTMLButtonElement);

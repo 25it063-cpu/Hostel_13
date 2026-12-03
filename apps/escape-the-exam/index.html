@@ -312,7 +312,7 @@
       #title-root { position: fixed; inset: 0; z-index: 100; background: #05070f; color: #f4f0e4;
         font-family: "Segoe Print", "Bradley Hand", "Chalkboard SE", "Comic Sans MS", cursive; }
       #title-root.hidden, #title-menu.hidden, #title-note.hidden, #credits.hidden,
-      #settings.hidden, #confirm.hidden, #bank.hidden { display: none; }
+      #settings.hidden, #confirm.hidden, #bank.hidden, #dev.hidden { display: none; }
       #title-root.over-game { background: rgba(5, 7, 15, 0.82); }
       #title-root.over-game #title-canvas { display: none; }
       #title-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -335,6 +335,9 @@
       #credits-roll .c-end { font-size: 3.4rem; letter-spacing: 0.12em; color: #fff; margin: 1rem auto 1.2rem; }
       #credits-roll .c-gap { height: 2.5rem; margin: 0; }
       #credits-back { position: absolute; left: 16px; top: 16px; min-width: 0; font-size: 1rem; z-index: 1; }
+      #dev { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; }
+      #dev .col { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+      #dev-back { position: absolute; left: 16px; top: 16px; min-width: 0; font-size: 1rem; }
       #settings, #confirm { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; }
       #settings.hidden, #confirm.hidden, #bank.hidden { display: none; }
       #settings label { display: flex; gap: 12px; align-items: center; justify-content: space-between; min-width: 320px; }
@@ -422,11 +425,20 @@
         <button id="btn-bank" class="chalk-btn" type="button">LOAD QUESTION BANK</button>
         <button id="btn-credits" class="chalk-btn" type="button">CREDITS</button>
         <button id="btn-settings" class="chalk-btn" type="button">SETTINGS</button>
+        <button id="btn-dev" class="chalk-btn" type="button">WANNA KNOW THE DEVELOPER?</button>
       </nav>
       <p id="title-note" role="status"></p>
       <section id="credits" class="hidden" aria-label="Credits">
         <button id="credits-back" class="chalk-btn" type="button">&lt; BACK (Esc)</button>
         <div id="credits-roll"></div>
+      </section>
+      <section id="dev" class="hidden" aria-label="The developer">
+        <button id="dev-back" class="chalk-btn" type="button">&lt; BACK (Esc)</button>
+        <h2>THE DEVELOPER</h2>
+        <div class="col">
+          <button id="dev-linkedin" class="chalk-btn" type="button">LinkedIn</button>
+          <button id="dev-star" class="chalk-btn" type="button">Star my repo</button>
+        </div>
       </section>
       <section id="settings" class="hidden" aria-label="Settings">
         <h2>SETTINGS</h2>

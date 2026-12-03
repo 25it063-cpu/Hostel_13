@@ -11,7 +11,7 @@ export const CREDITS_LINES: readonly { text: string; kind?: CreditsKind }[] = [
   { text: "", kind: "gap" },
   { text: "THE PEOPLE TO BLAME", kind: "h" },
   { text: "Mirdhula" },
-  { text: "Writer. Developer. Professional overthinker." },
+  { text: "Writer. Developer. Escape room architect." },
   { text: "Had an idea. Made a game. Lost sleep. Questioned life choices. Repeated the process." },
   { text: "", kind: "gap" },
   { text: "THE DIGITAL ACCOMPLICES", kind: "h" },
