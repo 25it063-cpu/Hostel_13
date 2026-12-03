@@ -3,7 +3,7 @@
 import { CREDITS_LINES, creditsOffset } from "./credits.js";
 import { drawTitleScene, renderLogo } from "./titleScene.js";
 import { getSettings, updateSettings } from "./settings.js";
-import { parseQuestionBank, SAMPLE_CSV, MIN_QUESTIONS, type BankQuestion } from "./questionBank.js";
+import { parseQuestionBank, SAMPLE_CSV, MIN_QUESTIONS, MAX_QUESTIONS, usedCount, type BankQuestion } from "./questionBank.js";
 
 export interface TitleHooks {
   hasSave(): boolean;
@@ -180,7 +180,9 @@ export function createTitle(hooks: TitleHooks): TitleController {
       bankPreview.appendChild(Object.assign(document.createElement("li"), { textContent: `...and ${questions.length - 8} more`, style: "list-style:none" }));
     }
     bankStatus.textContent = ok
-      ? `${questions.length} questions loaded, ${MIN_QUESTIONS} will be used` + (errors.length ? ` (${errors.length} row problem${errors.length > 1 ? "s" : ""} skipped)` : "")
+      ? (questions.length > MAX_QUESTIONS
+          ? `${questions.length} questions loaded, only the first ${MAX_QUESTIONS} will be used (maximum is ${MAX_QUESTIONS})`
+          : `${questions.length} questions loaded, all ${usedCount(questions.length)} will be used`) + (errors.length ? ` (${errors.length} row problem${errors.length > 1 ? "s" : ""} skipped)` : "")
       : "No question bank loaded.";
   }
   function readBankFile(file: File | undefined): void {

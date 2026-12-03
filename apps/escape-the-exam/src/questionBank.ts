@@ -2,6 +2,7 @@
 // from the base level JSON (the JSON file itself is never changed). Pure; no DOM.
 
 export const MIN_QUESTIONS = 6;
+export const MAX_QUESTIONS = 30;
 export const DEFAULT_HINT = "Check the board nearby";
 
 export const DOOR_IDS = [
@@ -149,22 +150,60 @@ function findObject(level: Json, id: string): Json {
   throw new Error(`Base level has no object "${id}".`);
 }
 
-/** Returns a new level object; `base` is not modified. */
-export function buildLevel(base: unknown, questions: readonly BankQuestion[], rng: () => number = Math.random): Json {
+/** One question as the player sees it (options already shuffled). */
+export interface QuizItem {
+  prompt: string;
+  options: [string, string, string, string];
+  correctIndex: number;
+  hint: string;
+  clue: string;
+}
+export interface BuiltBank {
+  level: Json;
+  /** Door id -> its questions in play order. The level's own lock holds the first one. */
+  batches: Record<string, QuizItem[]>;
+}
+/** How many questions will actually be used (all of them, up to MAX_QUESTIONS). */
+export const usedCount = (n: number): number => Math.min(n, MAX_QUESTIONS);
+/** Split n questions over `doors` doors as evenly as possible; extras go to the earlier doors. */
+export function splitCounts(n: number, doors: number): number[] {
+  return Array.from({ length: doors }, (_, i) => Math.floor(n / doors) + (i < n % doors ? 1 : 0));
+}
+/** Returns a new level plus the per-door question batches; `base` is not modified. */
+export function buildLevel(base: unknown, questions: readonly BankQuestion[], rng: () => number = Math.random): BuiltBank {
   if (questions.length < MIN_QUESTIONS) throw new Error(`Need at least ${MIN_QUESTIONS} questions.`);
   const level: Json = JSON.parse(JSON.stringify(base));
-  const picked = shuffle(questions, rng).slice(0, MIN_QUESTIONS);
-  picked.forEach((q, i) => {
-    const order = shuffle([0, 1, 2, 3], rng);
-    const lock = findObject(level, DOOR_IDS[i]).lock;
-    lock.prompt = q.question;
-    lock.options = order.map((k) => q.options[k]);
-    lock.correctIndex = order.indexOf(q.correct);
-    lock.hint = q.hint;
-    const variant = findObject(level, NOTE_IDS[i]).variants[0];
+  const picked = shuffle(questions.slice(0, MAX_QUESTIONS), rng);
+  const counts = splitCounts(picked.length, DOOR_IDS.length);
+  const batches: Record<string, QuizItem[]> = {};
+  let at = 0;
+  DOOR_IDS.forEach((doorId, d) => {
+    const items: QuizItem[] = picked.slice(at, at + counts[d]).map((q) => {
+      const order = shuffle([0, 1, 2, 3], rng);
+      return {
+        prompt: q.question,
+        options: order.map((k) => q.options[k]) as QuizItem["options"],
+        correctIndex: order.indexOf(q.correct),
+        hint: q.hint,
+        clue: q.clue,
+      };
+    });
+    at += counts[d];
+    batches[doorId] = items;
+    // The engine only knows one question per door: give it the first (used for the single final unlock).
+    const lock = findObject(level, doorId).lock;
+    lock.prompt = items[0].prompt;
+    lock.options = items[0].options;
+    lock.correctIndex = items[0].correctIndex;
+    lock.hint = items[0].hint;
+    // The note gets every clue, numbered, two per page (the dialog pages through an array).
+    const variant = findObject(level, NOTE_IDS[d]).variants[0];
     const colon = String(variant.text).indexOf(":");
     const prefix = colon >= 0 ? String(variant.text).slice(0, colon + 1) : "";
-    variant.text = prefix ? `${prefix} ${q.clue}` : q.clue;
+    const clues = items.map((it, k) => `Q${k + 1}: ${it.clue}`);
+    const pages: string[] = [];
+    for (let k = 0; k < clues.length; k += 2) pages.push([prefix, ...clues.slice(k, k + 2)].filter(Boolean).join(" "));
+    variant.text = pages.length === 1 ? pages[0] : pages;
   });
   const pages = BOOK_NOTE_IDS.map(() => 1 + Math.floor(rng() * 9));
   BOOK_NOTE_IDS.forEach((id, i) => {
@@ -172,5 +211,5 @@ export function buildLevel(base: unknown, questions: readonly BankQuestion[], rn
     variant.text = String(variant.text).replace(/page \d+/, `page ${pages[i]}`);
   });
   findObject(level, LIBRARY_DOOR_ID).lock.correctCode = pages.join("");
-  return level;
+  return { level, batches };
 }

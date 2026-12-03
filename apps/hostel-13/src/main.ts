@@ -32,6 +32,10 @@ import { handleKeypadKey } from "./keypad.js";
 import { handleQuizKey, clampQuizIndex } from "./quiz.js";
 import { handlePauseKey, PAUSE_OPTIONS } from "./pause.js";
 import { initAudio } from "./audio.js";
+import { createTitle } from "./title.js";
+import { playIntroVideo } from "./introVideo.js";
+import { fadeThrough, isFading } from "./fade.js";
+import { saveGame, loadGame, hasSave, clearSave } from "./save.js";
 
 // --- Canvas setup ---
 const canvas = document.getElementById("game") as HTMLCanvasElement | null;
@@ -196,8 +200,12 @@ function redraw(): void {
   );
 }
 
+/** Which screen owns the keyboard: the title, the intro cutscene or the game. */
+let phase: "title" | "intro" | "game" = "title";
+
 /** Restart path shared by the win screen and the pause menu. */
 function restartGame(): void {
+  clearSave();
   clockStart = Date.now();
   ui = createUi();
   pauseSelected = null;
@@ -239,6 +247,7 @@ engine.on((ev) => {
 
     case "win_screen": {
       const elapsedMs = Date.now() - clockStart;
+      clearSave();
       ui = openWin(ui, { lines: ev.lines, moves: ev.moves, elapsedMs });
       announce(
         `${ev.lines.join(" ")} Moves: ${ev.moves}. Time: ${formatElapsed(elapsedMs)}. Press Enter to play again.`
@@ -292,6 +301,7 @@ engine.on((ev) => {
 
     case "lock_result": {
       if (ev.unlocked) {
+        saveGame(engine.save());
         announce("Unlocked.");
         ui = closeDialog(ui);
       } else if (ui.overlay === "keypad" && ui.keypad) {
@@ -325,6 +335,7 @@ engine.on((ev) => {
 
     case "room_changed": {
       startTransition(ev.roomId);
+      saveGame(engine.save());
       break;
     }
 
@@ -346,12 +357,11 @@ engine.on((ev) => {
   redraw();
 });
 
-// Begin the game after the bus subscription so intro lines are received.
-engine.start();
 
 // --- Keyboard handler (app owns DOM, engine never touches it) -------------
 
 window.addEventListener("keydown", (e: KeyboardEvent) => {
+  if (phase !== "game" || isFading()) return;
   if (pauseSelected !== null) {
     // Pause menu open: it owns the keyboard; movement/interact are ignored.
     e.preventDefault();
@@ -477,7 +487,74 @@ window.addEventListener("keydown", (e: KeyboardEvent) => {
   }
 });
 
-initAudio(announce);
+const audioCtl = initAudio(announce);
 // --- Initial draw + resize ---
 window.addEventListener("resize", resizeCanvas);
 resizeCanvas();
+
+// --- Title screen, intro cutscene and fades ---
+const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
+const introEl = document.getElementById("intro")!;
+const introVideoEl = document.getElementById("intro-video") as HTMLVideoElement;
+const introCardEl = document.getElementById("intro-card")!;
+
+function hideIntro(): void {
+  introEl.classList.add("hidden");
+  introCardEl.classList.add("hidden");
+  introVideoEl.removeAttribute("src");
+  introVideoEl.load();
+}
+
+const title = createTitle({
+  hasSave,
+  onPlay: () => void startNewGame(),
+  onResume: () => void resumeGame(),
+});
+
+async function startNewGame(): Promise<void> {
+  if (phase !== "title" || isFading()) return;
+  phase = "intro";
+  clearSave();
+  let playing: ReturnType<typeof playIntroVideo> | null = null;
+  await fadeThrough(() => {
+    title.hide();
+    playing = playIntroVideo(level.introLines ?? [], audioCtl.duck);
+  });
+  const result = await playing!;
+  if (result === "played") {
+    await fadeThrough(() => {
+      introVideoEl.pause();
+      introCardEl.classList.remove("hidden");
+    });
+    await sleep(1600);
+  }
+  await fadeThrough(() => {
+    hideIntro();
+    phase = "game";
+    // "failed" or "skipped": the engine's own intro dialog carries the story.
+    restartGame();
+  });
+}
+
+async function resumeGame(): Promise<void> {
+  const saved = loadGame();
+  if (!saved || phase !== "title" || isFading()) return;
+  await fadeThrough(() => {
+    try {
+      engine.restore(saved);
+    } catch {
+      clearSave();
+      title.show();
+      return;
+    }
+    title.hide();
+    clockStart = Date.now();
+    ui = createUi();
+    pauseSelected = null;
+    phase = "game";
+    syncDom();
+    redraw();
+  });
+}
+
+void fadeThrough(() => title.show());

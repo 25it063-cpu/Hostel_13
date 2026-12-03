@@ -120,7 +120,7 @@ import { clearSave, readSave, writeSave } from "./save.js";
 import { createEnding } from "./ending.js";
 import { buildReport } from "./report.js";
 import { createTitle } from "./title.js";
-import { buildLevel } from "./questionBank.js";
+import { buildLevel, type QuizItem } from "./questionBank.js";
 import { createIntro, isSkipKey } from "./intro.js";
 
 // --- Canvas setup ---
@@ -147,6 +147,7 @@ function resizeCanvas(): void {
 // --- Engine bootstrap (real level, not the demo fixture) ---
 // A question bank chosen on the title screen is kept in sessionStorage for this tab session only.
 const CUSTOM_KEY = "escape-the-exam:custom-level";
+const BATCH_KEY = "escape-the-exam:custom-batches";
 const AUTOSTART_KEY = "escape-the-exam:autostart";
 function loadSessionLevel(): ReturnType<typeof loadLevel> | null {
   try {
@@ -163,6 +164,18 @@ function loadSessionLevel(): ReturnType<typeof loadLevel> | null {
 }
 const customLevel = loadSessionLevel();
 const usingCustom = customLevel !== null;
+/** Door id -> all its questions (custom banks only). The engine holds just the first one per door. */
+const batches: Record<string, QuizItem[]> | null = (() => {
+  if (!usingCustom) return null;
+  try {
+    const raw = sessionStorage.getItem(BATCH_KEY);
+    return raw ? (JSON.parse(raw) as Record<string, QuizItem[]>) : null;
+  } catch {
+    return null;
+  }
+})();
+/** The quiz sequence in progress at a door (null for single-question doors and the demo level). */
+let run: { objectId: string; index: number } | null = null;
 const level = customLevel ?? loadLevel(JSON.stringify(levelJson));
 const engine = createEngineWorld(level);
 
@@ -183,6 +196,7 @@ const keypadFeedbackEl = document.getElementById("keypad-feedback")!;
 const quizEl = document.getElementById("quiz-overlay")!;
 const quizSpeakerEl = document.getElementById("quiz-speaker")!;
 const quizMessageEl = document.getElementById("quiz-message")!;
+const quizProgressEl = document.getElementById("quiz-progress")!;
 const quizPromptEl = document.getElementById("quiz-prompt")!;
 const quizOptionsEl = document.getElementById("quiz-options")!;
 const quizFeedbackEl = document.getElementById("quiz-feedback")!;
@@ -208,6 +222,7 @@ function announce(text: string): void {
 
 /** Push the app UI state to the DOM: show/hide overlays, fill contents. */
 function syncDom(): void {
+  if (ui.overlay !== "quiz") run = null;
   if (ui.overlay === "dialog" && ui.dialog) {
     dialogSpeakerEl.textContent = ui.dialog.speaker ?? "";
     dialogSpeakerEl.style.display = ui.dialog.speaker ? "block" : "none";
@@ -280,6 +295,8 @@ function syncDom(): void {
   if (ui.overlay === "quiz" && ui.quiz) {
     quizSpeakerEl.textContent = ui.quiz.speaker ?? "";
     quizSpeakerEl.style.display = ui.quiz.speaker ? "block" : "none";
+    const total = run ? batches?.[run.objectId]?.length ?? 0 : 0;
+    quizProgressEl.textContent = run && total > 1 ? `Question ${run.index + 1} of ${total}` : "";
     quizMessageEl.textContent = ui.quiz.message ?? "";
     quizPromptEl.textContent = ui.quiz.prompt;
     quizOptionsEl.innerHTML = "";
@@ -521,7 +538,9 @@ const title = createTitle({
   onResume: resumeGame,
   onUseBank: (questions) => {
     try {
-      sessionStorage.setItem(CUSTOM_KEY, JSON.stringify(buildLevel(levelJson, questions)));
+      const built = buildLevel(levelJson, questions);
+      sessionStorage.setItem(CUSTOM_KEY, JSON.stringify(built.level));
+      sessionStorage.setItem(BATCH_KEY, JSON.stringify(built.batches));
       sessionStorage.setItem(AUTOSTART_KEY, "1");
     } catch {
       return;
@@ -535,6 +554,7 @@ const title = createTitle({
     }
     try {
       sessionStorage.removeItem(CUSTOM_KEY);
+      sessionStorage.removeItem(BATCH_KEY);
       sessionStorage.setItem(AUTOSTART_KEY, "1");
     } catch {
       return;
@@ -578,12 +598,13 @@ function showStamp(kind: "correct" | "wrong"): void {
   stampEl.textContent = kind === "correct" ? "A+" : "X";
 }
 
-function questionLock(objectId: string): { correctIndex: number } | null {
+function questionLock(objectId: string): { correctIndex: number; wrongMessage?: string; wrongSpeaker?: string } | null {
   for (const r of level.rooms) {
     const o = r.objects.find((x) => x.id === objectId) as
-      | { lock?: { type: string; correctIndex?: number } }
+      | { lock?: { type: string; correctIndex?: number; wrongMessage?: string; wrongSpeaker?: string } }
       | undefined;
-    if (o?.lock?.type === "question") return { correctIndex: o.lock.correctIndex ?? 0 };
+    if (o?.lock?.type === "question")
+      return { correctIndex: o.lock.correctIndex ?? 0, wrongMessage: o.lock.wrongMessage, wrongSpeaker: o.lock.wrongSpeaker };
   }
   return null;
 }
@@ -595,7 +616,58 @@ function chooseOption(i: QuizIndex): void {
   const text = ui.quiz.options[i];
   setUi(updateQuiz(ui, (content) => ({ ...content, selected: i })));
   announce(`Answer ${String.fromCharCode(65 + i)}: ${text}`);
+  if (run) {
+    answerInSequence(i);
+    return;
+  }
   engine.dispatch({ type: "submit_answer", objectId, index: i });
+}
+
+/** Wrong answer or timeout inside a quiz sequence: same marks, roast, stamp and retry as the engine path. */
+function wrongInSequence(objectId: string, hint: string): void {
+  const lock = questionLock(objectId);
+  const speaker = lock?.wrongSpeaker ?? "Invigilator";
+  wrongCount++;
+  if (hint) hintCount++;
+  screenShake(5, 240);
+  wrongSting();
+  lockShakeFx(objectId);
+  setMarks(applyPenalty(marks));
+  showStamp("wrong");
+  const message = `${speaker}: ${lock?.wrongMessage ?? "Wrong."}` + (hint ? ` Hint: ${hint}` : "");
+  ui = updateQuiz(ui, (content) => ({ ...content, feedback: message }));
+  announce(`${message} Minus 10 marks. ${marks} marks left.`);
+}
+
+/** Judge the answer app-side; the engine is called once, with its own correct index, after the last question. */
+function answerInSequence(i: QuizIndex): void {
+  if (!run || !batches) return;
+  const items = batches[run.objectId];
+  const item = items[run.index];
+  if (i !== item.correctIndex) {
+    wrongInSequence(run.objectId, item.hint);
+    return;
+  }
+  correctIds.add(`${run.objectId}#${run.index}`);
+  if (run.index < items.length - 1) {
+    correctSting();
+    showStamp("correct");
+    return;
+  }
+  engine.dispatch({ type: "submit_answer", objectId: run.objectId, index: (questionLock(run.objectId)?.correctIndex ?? 0) as QuizIndex });
+}
+
+/** After a correct stamp mid-sequence: show the next question with a fresh timer. */
+function nextInSequence(now: number): void {
+  if (!run || !batches) return;
+  run.index++;
+  const item = batches[run.objectId][run.index];
+  askedIds.add(`${run.objectId}#${run.index}`);
+  setUi(
+    updateQuiz(ui, (content) => ({ ...content, prompt: item.prompt, options: item.options, selected: 0 as QuizIndex, feedback: "" }))
+  );
+  startPaperTimer(now);
+  announce(`Question ${run.index + 1} of ${batches[run.objectId].length}. ${item.prompt}`);
 }
 
 /** Timeout: submit a wrong answer through the engine so the normal wrong-answer event fires. */
@@ -604,6 +676,10 @@ function submitTimeout(now: number): void {
   const objectId = ui.quiz.objectId;
   paper.deadline = now + ANSWER_SECONDS * 1000; // guard: never fire twice if the engine ignores it
   announce("Time is up.");
+  if (run && batches) {
+    wrongInSequence(objectId, batches[run.objectId][run.index].hint);
+    return;
+  }
   engine.dispatch({
     type: "submit_answer",
     objectId,
@@ -619,7 +695,9 @@ function updatePaper(now: number): void {
     paper.stamp = null;
     stampEl.className = "";
     stampEl.textContent = "";
-    if (was === "correct") {
+    if (was === "correct" && run) {
+      nextInSequence(now);
+    } else if (was === "correct") {
       setUi(closePuzzle(ui));
     } else if (marks <= 0) {
       setUi(closePuzzle(ui));
@@ -1149,7 +1227,10 @@ engine.on((ev) => {
             (ev.prompt ?? "") +
             ` Four options. Press A to D, or click one. You have ${ANSWER_SECONDS} seconds.`
         );
-        askedIds.add(ev.objectId);
+        if (batches?.[ev.objectId]) {
+          run = { objectId: ev.objectId, index: 0 };
+          askedIds.add(`${ev.objectId}#0`);
+        } else askedIds.add(ev.objectId);
         startPaperTimer();
       }
       break;
@@ -1168,7 +1249,8 @@ engine.on((ev) => {
       if (ev.unlocked) {
         announce("Unlocked.");
         if (ui.overlay === "quiz") {
-          correctIds.add(ui.quiz?.objectId ?? "");
+          if (run) run = null; // the last question was already counted
+          else correctIds.add(ui.quiz?.objectId ?? "");
           showStamp("correct");
         }
         else ui = closeDialog(ui);
