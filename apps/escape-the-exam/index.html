@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hostel 13</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #07060d;
+        overflow: hidden;
+      }
+      #stage {
+        position: fixed;
+        inset: 0;
+      }
+      canvas {
+        display: block;
+        width: 100vw;
+        height: 100vh;
+      }
+      .overlay {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(7, 6, 13, 0.92);
+        border-top: 2px solid #00f0ff;
+        color: #d8f6ff;
+        font-family: monospace;
+        /* overlays scale with the window: 1.4vmin base, floored for tiny windows */
+        font-size: max(11px, 1.4vmin);
+        padding: 0.8em 1em;
+        box-shadow: 0 -4px 24px rgba(0, 240, 255, 0.35);
+      }
+      .overlay.hidden {
+        display: none;
+      }
+      .overlay .speaker {
+        display: block;
+        color: #ff6600;
+        font-weight: bold;
+        margin-bottom: 0.3em;
+      }
+      .overlay p {
+        margin: 0 0 0.4em;
+        white-space: pre-wrap;
+      }
+      .overlay .hint {
+        font-size: 0.8em;
+        opacity: 0.6;
+      }
+      #inventory-overlay {
+        top: 0;
+        max-height: 100%;
+        overflow: auto;
+      }
+      #keypad-overlay,
+      #quiz-overlay {
+        top: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        bottom: auto;
+        max-width: 34em;
+        margin-top: 12vh;
+      }
+      #keypad-display {
+        font-size: 1.9em;
+        letter-spacing: 0.3em;
+        color: #00f0ff;
+        border: 1px solid #00f0ff;
+        padding: 0.3em 0.45em;
+        min-height: 3em;
+        margin: 0.6em 0;
+        text-align: center;
+      }
+      #keypad-feedback,
+      #quiz-feedback {
+        min-height: 1.3em;
+        color: #ff6a6a;
+        font-size: 0.85em;
+        margin-bottom: 0.3em;
+      }
+      #quiz-options {
+        list-style: none;
+        margin: 0.6em 0;
+        padding: 0;
+      }
+      #quiz-options li {
+        padding: 0.45em 0.6em;
+        border: 1px solid transparent;
+        border-radius: 4px;
+        margin-bottom: 0.15em;
+      }
+      #quiz-options li.selected {
+        border-color: #00f0ff;
+        background: rgba(0, 240, 255, 0.12);
+        color: #00f0ff;
+        font-weight: bold;
+      }
+      #quiz-options li.selected::before {
+        content: "\25B8 ";
+      }
+      #inventory-overlay h2 {
+        margin: 0 0 0.6em;
+        color: #00f0ff;
+      }
+      #inventory-list {
+        list-style: none;
+        margin: 0 0 0.6em;
+        padding: 0;
+        outline: none;
+      }
+      #inventory-list li {
+        padding: 0.3em 0;
+        border-bottom: 1px solid rgba(0, 240, 255, 0.15);
+      }
+      #inventory-list li .item-name {
+        color: #00ffcc;
+        font-weight: bold;
+      }
+      #inventory-list li .item-desc {
+        display: block;
+        font-size: 0.85em;
+        opacity: 0.75;
+      }
+      .visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+        border: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="stage">
+      <canvas id="game" aria-label="Hostel 13 game view"></canvas>
+
+      <!-- Dialog box with optional speaker name (Requirement 3.3 / 8.1) -->
+      <div id="dialog" class="overlay hidden" role="dialog" aria-label="Dialog">
+        <span id="dialog-speaker" class="speaker"></span>
+        <p id="dialog-text"></p>
+        <span class="hint">E / Enter to continue &nbsp;·&nbsp; Esc to close</span>
+      </div>
+
+      <!-- Inventory overlay, keyboard-accessible (Requirement 8.2) -->
+      <div id="inventory-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Inventory">
+        <h2>Inventory</h2>
+        <ul id="inventory-list" tabindex="0"></ul>
+        <span class="hint">I / Enter / Esc to close</span>
+      </div>
+
+      <!-- Numeric keypad overlay (Requirement 8.3): digits + Enter, no mouse -->
+      <div id="keypad-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Code keypad" tabindex="-1">
+        <span id="keypad-speaker" class="speaker"></span>
+        <p id="keypad-message"></p>
+        <div id="keypad-display" aria-label="Entered code"></div>
+        <p id="keypad-feedback"></p>
+        <span class="hint">Type digits &nbsp;·&nbsp; Backspace to erase &nbsp;·&nbsp; Enter to submit &nbsp;·&nbsp; Esc to leave</span>
+      </div>
+
+      <!-- Four-option multiple-choice quiz overlay (Requirements 8.4, 8.5) -->
+      <div id="quiz-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Question" tabindex="-1">
+        <span id="quiz-speaker" class="speaker"></span>
+        <p id="quiz-message"></p>
+        <p id="quiz-prompt"></p>
+        <ul id="quiz-options"></ul>
+        <p id="quiz-feedback"></p>
+        <span class="hint">Arrows or 1–4 to choose &nbsp;·&nbsp; Enter to submit &nbsp;·&nbsp; Esc to leave</span>
+      </div>
+
+      <!-- Win screen: win text, moves, elapsed time; Enter restarts -->
+      <div id="win-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-label="You escaped">
+        <p id="win-text"></p>
+        <p id="win-stats"></p>
+        <span class="hint">Enter to play again</span>
+      </div>
+
+      <!-- Aria-live region announcing important events (Requirement 8.7) -->
+      <div id="announcer" class="visually-hidden" aria-live="polite"></div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
