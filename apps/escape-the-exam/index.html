@@ -329,8 +329,11 @@
       #credits { overflow: hidden; text-align: center; }
       #credits-roll { position: absolute; left: 0; right: 0; top: 0; padding: 0 1rem; font-size: 1.4rem; line-height: 2.2; }
       #credits-roll p { margin: 0; }
-      #credits-roll .c-h { font-size: 1.9rem; letter-spacing: 0.15em; color: #fff; }
-      #credits-roll .c-todo { color: #ffd37a; border: 1px dashed #ffd37a; display: inline-block; padding: 0 1rem; }
+      #credits-roll p { font-size: 1.1rem; line-height: 1.6; margin: 0.35rem auto; max-width: 36rem; white-space: pre-wrap; }
+      #credits-roll .c-title { font-size: clamp(1.6rem, 6vw, 3.6rem); max-width: none; white-space: nowrap; letter-spacing: 0.12em; color: #fff; margin-bottom: 0.8rem; }
+      #credits-roll .c-h { font-size: 2rem; letter-spacing: 0.15em; color: #fff; margin-top: 1rem; }
+      #credits-roll .c-end { font-size: 3.4rem; letter-spacing: 0.12em; color: #fff; margin: 1rem auto 1.2rem; }
+      #credits-roll .c-gap { height: 2.5rem; margin: 0; }
       #credits-back { position: absolute; left: 16px; top: 16px; min-width: 0; font-size: 1rem; z-index: 1; }
       #settings, #confirm { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; }
       #settings.hidden, #confirm.hidden, #bank.hidden { display: none; }
@@ -398,7 +401,7 @@
       <div id="win-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-label="You escaped">
         <p id="win-text"></p>
         <p id="win-stats"></p>
-        <span class="hint">Enter to play again</span>
+        <span class="hint">Enter for your report card</span>
       </div>
 
       <div id="marks-hud" aria-label="Marks">MARKS 100</div>

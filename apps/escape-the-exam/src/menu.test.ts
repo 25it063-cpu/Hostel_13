@@ -52,12 +52,12 @@ describe("save/resume", () => {
 });
 
 describe("credits", () => {
-  it("names the creator, the tools and a marked music/art spot", () => {
+  it("names the creator, the tools and the sound department", () => {
     const text = CREDITS_LINES.map((l) => l.text).join("\n");
-    for (const s of ["Created by Mirdhula", "Kiro", "Claude", "TypeScript", "Vite", "Wraith Engine"]) {
+    for (const s of ["Mirdhula", "Kiro", "Claude", "TypeScript", "Wraith Engine", "SOUND DEPARTMENT", "THE END."]) {
       expect(text).toContain(s);
     }
-    expect(CREDITS_LINES.some((l) => l.kind === "todo")).toBe(true);
+    expect(CREDITS_LINES[0]).toEqual({ text: "ESCAPE THE EXAM", kind: "title" });
   });
   it("scrolls upward slowly from below the view and loops", () => {
     expect(creditsOffset(0, 600, 800)).toBe(600);

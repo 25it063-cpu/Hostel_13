@@ -368,3 +368,23 @@ export function titleBoom(): void {
     n.start(t, 0, 0.5);
   });
 }
+
+/** Heavy ink-stamp thump with a paper slap. */
+export function stampThud(): void {
+  safe((c) => {
+    const t = c.currentTime;
+    const o = c.createOscillator();
+    o.type = "sine";
+    o.frequency.setValueAtTime(140, t);
+    o.frequency.exponentialRampToValueAtTime(45, t + 0.25);
+    o.connect(envGain(c, t, 0.5, 0.003, 0.35));
+    o.start(t);
+    o.stop(t + 0.4);
+    const n = noiseSource(c);
+    const bp = c.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.value = 1800;
+    n.connect(bp).connect(envGain(c, t, 0.25, 0.001, 0.12));
+    n.start(t, 0, 0.15);
+  });
+}

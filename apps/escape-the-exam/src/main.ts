@@ -76,7 +76,6 @@ import {
   RETRY_MARKS,
   START_MARKS,
   applyPenalty,
-  gradeFor,
   letterToIndex,
   timeLeftFraction,
   wrongIndexFor,
@@ -118,6 +117,8 @@ import {
 } from "./stealth.js";
 import { shouldBlip, visibleChars } from "./typewriter.js";
 import { clearSave, readSave, writeSave } from "./save.js";
+import { createEnding } from "./ending.js";
+import { buildReport } from "./report.js";
 import { createTitle } from "./title.js";
 import { buildLevel } from "./questionBank.js";
 import { createIntro, isSkipKey } from "./intro.js";
@@ -268,9 +269,9 @@ function syncDom(): void {
   }
 
   if (ui.overlay === "win" && ui.win) {
-    winTextEl.textContent = ui.win.lines.join(" ");
+    winTextEl.textContent = `Invigilator: ${ui.win.lines.join(" ")}`;
     winStatsEl.textContent =
-      `Grade: ${gradeFor(marks)} · Marks: ${marks}/${START_MARKS} · Moves: ${ui.win.moves} · Time: ${formatElapsed(ui.win.elapsedMs)}`;
+      "";
     winEl.classList.remove("hidden");
   } else {
     winEl.classList.add("hidden");
@@ -420,6 +421,17 @@ let paper: { deadline: number; stamp: "correct" | "wrong" | null; until: number 
   stamp: null,
   until: 0,
 };
+// Run stats for the report card (reset on every start/restart).
+const askedIds = new Set<string>();
+const correctIds = new Set<string>();
+let wrongCount = 0;
+let hintCount = 0;
+function resetRunStats(): void {
+  askedIds.clear();
+  correctIds.clear();
+  wrongCount = 0;
+  hintCount = 0;
+}
 let roomSnapshot: SerializedState | null = null; // engine state at room entry (retry target)
 const STAMP_MS = 1300;
 const RING_LENGTH = 163.36; // 2π × r(26)
@@ -431,7 +443,7 @@ function setMarks(m: number): void {
 }
 
 // --- Title flow and save/resume ---
-let mode: "title" | "intro" | "playing" = "title";
+let mode: "title" | "intro" | "playing" | "ending" = "title";
 const store = (): Storage | null => {
   try {
     return window.localStorage;
@@ -488,6 +500,7 @@ function resumeGame(): void {
   ui = createUi();
   pauseSelected = null;
   catches = 0;
+  resetRunStats();
   failed = false;
   failedEl.classList.add("hidden");
   paper.stamp = null;
@@ -539,7 +552,11 @@ try {
 }
 
 function quitToTitle(): void {
+  quitToTitleFrom();
+}
+function quitToTitleFrom(during?: () => void): void {
   title.showTitle(() => {
+    during?.();
     mode = "title";
     pauseSelected = null;
     heldKeys.clear();
@@ -1002,6 +1019,7 @@ function restartGame(): void {
   pauseSelected = null;
   engine.restart();
   catches = 0;
+  resetRunStats();
   failed = false;
   failedEl.classList.add("hidden");
   paper.stamp = null;
@@ -1015,6 +1033,37 @@ function restartGame(): void {
   syncDom();
   redraw();
 }
+
+// --- Ending: report card, credits, end screen (player chooses what happens next) ---
+const ending = createEnding({
+  onPlayAgain: () => {
+    ending.hide();
+    restartGame();
+    mode = "playing";
+  },
+  onBackToTitle: () => {
+    quitToTitleFrom(() => ending.hide());
+  },
+});
+function startEnding(): void {
+  const elapsedMs = ui.win?.elapsedMs ?? Date.now() - clockStart;
+  const report = buildReport({
+    asked: askedIds.size,
+    correct: correctIds.size,
+    wrong: wrongCount,
+    hints: hintCount,
+    caught: catches,
+    elapsedMs,
+  });
+  heldKeys.clear();
+  ui = createUi();
+  syncDom();
+  mode = "ending";
+  ending.show(report);
+}
+winEl.addEventListener("click", () => {
+  if (ui.overlay === "win") startEnding();
+});
 
 // --- Engine events → UI + redraw -------------------------------------------
 
@@ -1054,7 +1103,7 @@ engine.on((ev) => {
       const elapsedMs = Date.now() - clockStart;
       ui = openWin(ui, { lines: ev.lines, moves: ev.moves, elapsedMs });
       announce(
-        `${ev.lines.join(" ")} Final grade: ${gradeFor(marks)} with ${marks} marks. Moves: ${ev.moves}. Time: ${formatElapsed(elapsedMs)}. Press Enter to play again.`
+        `Invigilator: ${ev.lines.join(" ")} Press Enter for your report card.`
       );
       break;
     }
@@ -1100,6 +1149,7 @@ engine.on((ev) => {
             (ev.prompt ?? "") +
             ` Four options. Press A to D, or click one. You have ${ANSWER_SECONDS} seconds.`
         );
+        askedIds.add(ev.objectId);
         startPaperTimer();
       }
       break;
@@ -1113,9 +1163,14 @@ engine.on((ev) => {
         wrongSting();
         lockShakeFx(ev.objectId);
       }
+      if (!ev.unlocked && ev.hint) hintCount++;
+      if (!ev.unlocked && ui.overlay === "quiz") wrongCount++;
       if (ev.unlocked) {
         announce("Unlocked.");
-        if (ui.overlay === "quiz") showStamp("correct");
+        if (ui.overlay === "quiz") {
+          correctIds.add(ui.quiz?.objectId ?? "");
+          showStamp("correct");
+        }
         else ui = closeDialog(ui);
       } else if (ui.overlay === "keypad" && ui.keypad) {
         // Wrong code: feedback inside the keypad; retry unlimited (Req 5.4).
@@ -1298,8 +1353,8 @@ window.addEventListener("keydown", (e: KeyboardEvent) => {
   e.preventDefault();
   const key = e.key;
   if (ui.overlay === "win") {
-    // Enter restarts: reset the app clock, close the screen, restart engine.
-    restartGame();
+    // Enter moves on to the report card. Nothing restarts automatically.
+    if (key === "Enter") startEnding();
     return;
   }
   if (key === "i" || key === "I") {
@@ -1370,7 +1425,7 @@ window.addEventListener("keydown", (e: KeyboardEvent) => {
   }
 });
 
-initAudio(announce, () => ({ mode, chased: monitor?.state === "chase" }));
+initAudio(announce, () => ({ mode: mode === "ending" ? "title" : mode, chased: monitor?.state === "chase" }));
 // --- Initial draw + resize ---
 window.addEventListener("resize", resizeCanvas);
 resizeCanvas();
