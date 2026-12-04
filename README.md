@@ -10,10 +10,10 @@
 
 Best played on a desktop browser with a keyboard. Click the page once so sound can start.
 
-<!-- Add screenshots to docs/screenshots/ and uncomment these two lines:
+ Add screenshots to docs/screenshots/ and uncomment these two lines:
 ![Hostel 13](docs/screenshots/hostel13.png)
 ![Escape the Exam](docs/screenshots/escape-the-exam.png)
--->
+
 
 ## The skeleton
 
