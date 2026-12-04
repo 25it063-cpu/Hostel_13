@@ -49,7 +49,7 @@ const CREDITS = [
 ];
 
 /** Buttons shown under "WANNA KNOW THE DEVELOPER?". */
-export const DEVELOPER_ITEMS = ["LINKEDIN", "STAR MY REPO", "ENJOY MY OTHER GAMES: ESCAPE THE EXAM", "BACK"];
+export const DEVELOPER_ITEMS = ["LINKEDIN", "STAR MY REPO", "PLAY OTHER GAMES: ESCAPE THE EXAM", "BACK"];
 
 interface Particle { x: number; y: number; vx: number; vy: number; r: number; hue: string }
 
