@@ -95,7 +95,7 @@ Engine tests, from the repo root: `npm test`
 
 ## Disclosure and third-party materials
 
-- **Code:** all application and engine code was written during the Kiroween 2026 submission period; the first commit is dated 28 November 2026. No code from earlier projects was reused. Libraries: TypeScript, Vite, Vitest, fast-check [add any others, such as a CSV parser].
+- **Code:** all application and engine code was written during the Kiroween 2026 submission period; the first commit is dated 28 November 2026. No code from earlier projects was reused. Libraries: TypeScript, Vite, Vitest, fast-check .
 - **Art:** Hostel 13's character art and images were generated with ChatGPT, and its intro video was generated with Google Omni. Escape the Exam has no AI-generated images: all of its characters, props and scenery are drawn in code with Kiro.
 - **Sound effects:** generated in code with the Web Audio API.
 - **Music** (all from Pixabay, under the Pixabay Content License):
