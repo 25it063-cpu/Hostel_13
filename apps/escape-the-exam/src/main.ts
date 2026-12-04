@@ -106,6 +106,8 @@ import {
   type Monitor,
   type TilePos,
   createMonitor,
+  CATCH_DIST,
+  INVULN_SECONDS,
   marksAfterCatch,
   nearestDesk,
   resetMonitor,
@@ -717,6 +719,9 @@ let monitorCone: { x: number; y: number }[] = [];
 let hiddenDesk: TilePos | null = null;
 let deskTarget: TilePos | null = null;
 let catches = 0;
+let invulnT = 0; // seconds of catch immunity left
+let redFlashT = 0; // seconds of red flash left
+let debugOverlay = false; // F3 toggles; off by default
 
 const roomDesks = (): TilePos[] => DESKS[currentRoomId] ?? [];
 
@@ -746,6 +751,9 @@ function tryHide(desk: TilePos): void {
 
 /** Caught: -10 marks (the first catch never goes below 10), roast, back to the room's entry point. */
 function onCaught(): void {
+  if (invulnT > 0) return;
+  invulnT = INVULN_SECONDS;
+  redFlashT = 0.45;
   const next = marksAfterCatch(marks, catches);
   const roast = roastFor(catches);
   catches++;
@@ -909,6 +917,7 @@ function updateWorld(dt: number): void {
     camera, body, viewSize(vp.w, vp.h),
     { w: r.width * TILE_PX, h: r.height * TILE_PX }, dt
   );
+  if (!frozen && invulnT > 0) invulnT = Math.max(0, invulnT - dt);
   if (monitor) {
     const lamp =
       lightLevel(
@@ -932,7 +941,7 @@ function updateWorld(dt: number): void {
         screenShake(2, 120);
         announce("The Hall Monitor spotted you! Run, or hide under a desk.");
       }
-      if (ev.caught) onCaught();
+      if (ev.caught && invulnT <= 0) onCaught();
     }
     monitorCone = visionCone(monitor, grid, range);
   }
@@ -1033,6 +1042,38 @@ function render(): void {
     ui.overlay === "dialog" ? ui.dialog : null,
     world
   );
+  drawCatchFlashAndDebug();
+}
+
+function drawCatchFlashAndDebug(): void {
+  const c = ctx!;
+  if (redFlashT > 0 && !prefersReducedMotion()) {
+    c.save();
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.fillStyle = `rgba(220,20,20,${Math.min(0.5, redFlashT)})`;
+    c.fillRect(0, 0, canvas!.width, canvas!.height);
+    c.restore();
+  }
+  if (!debugOverlay) return;
+  const dist = monitor ? Math.hypot(body.x - monitor.x, body.y - monitor.y) : 0;
+  const lines = monitor
+    ? [
+        `monitor: ${monitor.state}`,
+        `speed: ${monitor.speed.toFixed(0)} px/s`,
+        `dist to player: ${dist.toFixed(0)} px`,
+        `catch radius: ${CATCH_DIST.toFixed(0)} px`,
+        `invulnerable: ${invulnT.toFixed(1)}s`,
+      ]
+    : ["no monitor in this room"];
+  c.save();
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.fillStyle = "rgba(0,0,0,0.7)";
+  c.fillRect(8, 8, 250, 14 + lines.length * 18);
+  c.fillStyle = "#7CFC00";
+  c.font = "14px monospace";
+  c.textBaseline = "top";
+  lines.forEach((l, i) => c.fillText(l, 16, 14 + i * 18));
+  c.restore();
 }
 
 function redraw(): void {
@@ -1047,6 +1088,7 @@ function frame(now: number): void {
     updateTyper(now);
     updatePaper(now);
     updateWorld(Math.min(dtMs / 1000, 1 / 30));
+    redFlashT = Math.max(0, redFlashT - dtMs / 1000);
     const s = stepShake(dtMs);
     shake = prefersReducedMotion() ? { x: 0, y: 0 } : s;
     render();
@@ -1323,6 +1365,11 @@ window.addEventListener("keydown", (e: KeyboardEvent) => {
   if (mode !== "playing" || title.blocksGame()) return;
   const k = e.key.toLowerCase();
   if (MOVE_KEY_NAMES.has(k)) heldKeys.add(k);
+  if (e.key === "F3") {
+    e.preventDefault();
+    debugOverlay = !debugOverlay;
+    return;
+  }
   if (k === "f" && !e.repeat && ui.overlay === null && pauseSelected === null) {
     flashlightOn = !flashlightOn;
     announce(flashlightOn ? "Flashlight on" : "Flashlight off");

@@ -12,6 +12,9 @@ import {
   FLASHLIGHT_VISION,
   DARK_VISION,
   CATCH_GRACE,
+  CATCH_DIST,
+  isCaught,
+  LOST_PAUSE,
   ENTRY_GRACE,
   canSee,
   createMonitor,
@@ -235,5 +238,58 @@ describe("monitor behaviour", () => {
     const start = { x: m.x, y: m.y };
     for (let i = 0; i < 60 * 3; i++) updateMonitor(m, 1 / 60, ctxFor(g, 10.5 * TILE, 6.5 * TILE, { hidden: true }));
     expect(Math.hypot(m.x - start.x, m.y - start.y)).toBeGreaterThan(40);
+  });
+});
+
+describe("chase fix", () => {
+  const g = openGrid();
+
+  it("chases at 0.9x the player speed and catches within 0.6 tile", () => {
+    expect(CHASE_SPEED).toBeCloseTo(0.9 * MAX_SPEED);
+    expect(CATCH_DIST).toBeCloseTo(0.6 * TILE);
+    expect(isCaught(0, 0, CATCH_DIST - 1, 0)).toBe(true);
+    expect(isCaught(0, 0, CATCH_DIST + 1, 0)).toBe(false);
+    expect(isCaught(0, 0, 10, 0, true)).toBe(false);
+  });
+
+  it("routes around a wall and reaches a player behind it", () => {
+    const w = { ...g, solid: g.solid.slice() };
+    for (let r = 1; r <= 5; r++) w.solid[r * w.width + 6] = true; // wall with a gap at row 6
+    const m = awake();
+    m.x = 3.5 * TILE;
+    m.y = 3.5 * TILE;
+    m.state = "chase";
+    m.chaseT = 5;
+    const player = { x: 9.5 * TILE, y: 3.5 * TILE };
+    m.lastKnown = { ...player };
+    let caught = false;
+    for (let i = 0; i < 60 * 15 && !caught; i++) {
+      caught = updateMonitor(m, 1 / 60, ctxFor(w, player.x, player.y, { grid: g, pathGrid: w })).caught;
+    }
+    expect(caught).toBe(true);
+  });
+
+  it("findPath goes around obstacles and returns null when boxed in", () => {
+    const w = { ...g, solid: g.solid.slice() };
+    for (let r = 1; r <= 5; r++) w.solid[r * w.width + 6] = true;
+    const p = findPath(w, { col: 3, row: 3 }, { col: 9, row: 3 })!;
+    expect(p.some((t) => t.row === 6 && t.col === 6)).toBe(true);
+    for (let r = 1; r <= 6; r++) w.solid[r * w.width + 6] = true;
+    expect(findPath(w, { col: 3, row: 3 }, { col: 9, row: 3 })).toBeNull();
+  });
+
+  it("when sight is lost it searches the last known spot ~3s then patrols", () => {
+    const m = awake();
+    m.state = "chase";
+    m.chaseT = 5;
+    m.lastKnown = { x: 5.5 * TILE, y: 3.5 * TILE };
+    const hiddenCtx = ctxFor(g, 10.5 * TILE, 6.5 * TILE, { hidden: true });
+    updateMonitor(m, 1 / 60, hiddenCtx);
+    expect(m.state).toBe("lost");
+    for (let i = 0; i < 60 * 4; i++) updateMonitor(m, 1 / 60, hiddenCtx);
+    expect(Math.hypot(m.x - 5.5 * TILE, m.y - 3.5 * TILE)).toBeLessThan(TILE);
+    expect(LOST_PAUSE).toBe(3);
+    for (let i = 0; i < 60 * 6; i++) updateMonitor(m, 1 / 60, hiddenCtx);
+    expect(m.state).toBe("patrol");
   });
 });

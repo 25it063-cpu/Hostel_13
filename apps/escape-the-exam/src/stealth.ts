@@ -2,23 +2,26 @@
 // App-side only: the engine has no per-frame hook, so the main loop drives this.
 // Pure maths (no DOM, no engine calls) so it can be unit tested.
 
-import { TILE, type SolidGrid, type Vec } from "./physics.js";
+import { MAX_SPEED, TILE, type SolidGrid, type Vec } from "./physics.js";
 
 export interface TilePos {
   col: number;
   row: number;
 }
 
-// --- Tuning (slow and fair: the monitor is always slower than the player's 180 px/s) ---
+// --- Tuning (the monitor is always a little slower than the player, so running works) ---
 export const PATROL_SPEED = 70;
-export const CHASE_SPEED = 120;
+export const CHASE_SPEED = 0.9 * MAX_SPEED;
 export const SUSPECT_SECONDS = 0.5; // in view this long before it reacts
 export const CHASE_SECONDS = 5; // chase lasts this long after it last saw you
-export const LOST_PAUSE = 1.2;
-export const CATCH_DIST = 36;
+export const LOST_PAUSE = 3; // seconds spent searching the last known position
+export const REPATH_SECONDS = 0.3;
+export const LOST_TRAVEL_MAX = 6; // give up walking to the last known spot after this long
+export const CATCH_DIST = 0.6 * TILE;
 export const BUMP_DIST = 30;
+export const INVULN_SECONDS = 2; // after a catch: no new catch, monitor held at its start
 export const ENTRY_GRACE = 2.5; // monitor ignores you this long after you enter a room
-export const CATCH_GRACE = 3.5; // and after catching you
+export const CATCH_GRACE = INVULN_SECONDS; // and after catching you
 export const VISION_HALF = 0.6; // radians, ~34° each side
 export const BASE_VISION = 4 * TILE; // cone length when you stand in a lamp's light
 export const FLASHLIGHT_VISION = 6 * TILE; // flashlight on: it notices you from here
@@ -156,6 +159,10 @@ export interface Monitor {
   stunT: number;
   lastKnown: Vec | null;
   seen: boolean; // sees the player this frame
+  speed: number; // measured speed in px/s (debug)
+  stuckT: number;
+  stuckX: number;
+  stuckY: number;
 }
 
 /** Create the room's monitor at the waypoint farthest from where the player enters. */
@@ -187,6 +194,10 @@ export function createMonitor(roomId: string, entry: TilePos): Monitor | null {
     stunT: ENTRY_GRACE,
     lastKnown: null,
     seen: false,
+    speed: 0,
+    stuckT: 0,
+    stuckX: (w.col + 0.5) * TILE,
+    stuckY: (w.row + 0.5) * TILE,
   };
 }
 
@@ -195,6 +206,11 @@ export function resetMonitor(m: Monitor, roomId: string, entry: TilePos): void {
   const fresh = createMonitor(roomId, entry);
   if (!fresh) return;
   Object.assign(m, fresh, { stunT: CATCH_GRACE });
+}
+
+/** Catch rule: centres closer than CATCH_DIST. No facing or button needed. */
+export function isCaught(mx: number, my: number, px: number, py: number, hidden = false): boolean {
+  return !hidden && Math.hypot(px - mx, py - my) < CATCH_DIST;
 }
 
 const tileOf = (x: number, y: number): TilePos => ({ col: Math.floor(x / TILE), row: Math.floor(y / TILE) });
@@ -266,11 +282,57 @@ function followPath(m: Monitor, speed: number, dt: number): boolean {
 }
 
 function setPath(m: Monitor, g: SolidGrid, to: TilePos): void {
-  const p = findPath(g, tileOf(m.x, m.y), to);
+  let p = findPath(g, tileOf(m.x, m.y), to);
+  if (!p) {
+    // Goal tile is blocked (e.g. a doorway): aim for a free neighbour instead.
+    for (const [dc, dr] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) {
+      p = findPath(g, tileOf(m.x, m.y), { col: to.col + dc, row: to.row + dr });
+      if (p) break;
+    }
+  }
   m.path = p ?? [];
   m.pathIdx = p && p.length > 1 ? 1 : p ? 1 : 0;
 }
 
+/** Move toward `goal` at `speed` along a BFS path (recomputed every REPATH_SECONDS or when stuck). */
+function steer(m: Monitor, g: SolidGrid, goal: Vec, speed: number, dt: number): void {
+  const px = m.x;
+  const py = m.y;
+  const goalTile = tileOf(goal.x, goal.y);
+  const here = tileOf(m.x, m.y);
+  const sameTile = goalTile.col === here.col && goalTile.row === here.row;
+
+  m.repath -= dt;
+  m.stuckT += dt;
+  if (m.stuckT >= 0.5) {
+    if (!sameTile && Math.hypot(m.x - m.stuckX, m.y - m.stuckY) < speed * 0.5 * 0.25) m.repath = 0; // stuck
+    m.stuckT = 0;
+    m.stuckX = m.x;
+    m.stuckY = m.y;
+  }
+
+  if (sameTile) {
+    // Same tile: no walls in between, head straight for it.
+    const dx = goal.x - m.x;
+    const dy = goal.y - m.y;
+    const d = Math.hypot(dx, dy);
+    const step = Math.min(d, speed * dt);
+    if (d > 0.001) {
+      m.x += (dx / d) * step;
+      m.y += (dy / d) * step;
+      turnToward(m, Math.atan2(dy, dx), dt);
+    }
+    m.path = [];
+    m.pathIdx = 0;
+  } else {
+    if (m.repath <= 0 || m.pathIdx >= m.path.length) {
+      setPath(m, g, goalTile);
+      m.repath = REPATH_SECONDS;
+    }
+    followPath(m, speed, dt);
+  }
+  m.speed = dt > 0 ? Math.hypot(m.x - px, m.y - py) / dt : 0;
+}
 /** Advance the monitor by dt seconds. */
 export function updateMonitor(m: Monitor, dt: number, c: MonitorContext): MonitorEvents {
   const ev: MonitorEvents = { caught: false, alerted: false };
@@ -279,6 +341,7 @@ export function updateMonitor(m: Monitor, dt: number, c: MonitorContext): Monito
     m.stunT -= dt;
     m.state = "stunned";
     m.seen = false;
+    m.speed = 0;
     m.suspicion = 0;
     if (m.stunT <= 0) m.state = "patrol";
     return ev;
@@ -295,34 +358,43 @@ export function updateMonitor(m: Monitor, dt: number, c: MonitorContext): Monito
       m.chaseT = CHASE_SECONDS;
       m.lastKnown = { x: c.player.x, y: c.player.y };
     } else {
-      m.chaseT -= dt;
-    }
-    if (m.chaseT <= 0) {
+      // Lost sight (or the player hid): go to the last known position and search there.
       m.state = "lost";
       m.lostT = LOST_PAUSE;
+      m.chaseT = LOST_TRAVEL_MAX;
       m.suspicion = 0;
-      m.path = [];
-      m.pathIdx = 0;
-      return ev;
+      m.repath = 0;
     }
-    m.repath -= dt;
-    if (m.lastKnown && (m.repath <= 0 || m.pathIdx >= m.path.length)) {
-      const goal = tileOf(m.lastKnown.x, m.lastKnown.y);
-      const here = tileOf(m.x, m.y);
-      if (goal.col !== here.col || goal.row !== here.row) setPath(m, c.pathGrid, goal);
-      else {
-        m.path = [];
-        m.pathIdx = 0;
-      }
-      m.repath = 0.25;
+  }
+
+  if (m.state === "chase") {
+    if (isCaught(m.x, m.y, c.player.x, c.player.y, c.hidden)) ev.caught = true;
+    if (!ev.caught) {
+      steer(m, c.pathGrid, { x: c.player.x, y: c.player.y }, CHASE_SPEED, dt);
+      if (isCaught(m.x, m.y, c.player.x, c.player.y, c.hidden)) ev.caught = true;
     }
-    followPath(m, CHASE_SPEED, dt);
-    if (!c.hidden && dist < CATCH_DIST) ev.caught = true;
     return ev;
   }
 
   if (m.state === "lost") {
-    m.lostT -= dt;
+    if (seen) {
+      m.state = "chase";
+      m.chaseT = CHASE_SECONDS;
+      m.lastKnown = { x: c.player.x, y: c.player.y };
+      m.repath = 0;
+      ev.alerted = true;
+      return ev;
+    }
+    const spot = m.lastKnown ?? { x: m.x, y: m.y };
+    const atSpot = Math.hypot(spot.x - m.x, spot.y - m.y) < 8;
+    m.chaseT -= dt; // travel timeout
+    if (!atSpot && m.chaseT > 0) {
+      steer(m, c.pathGrid, spot, CHASE_SPEED, dt);
+    } else {
+      m.speed = 0;
+      m.lostT -= dt; // searching: look around
+      m.angle += dt * 2.5 * Math.sin(m.lostT * 2.2) * 2;
+    }
     if (m.lostT <= 0) {
       m.state = "patrol";
       m.path = [];
@@ -330,7 +402,6 @@ export function updateMonitor(m: Monitor, dt: number, c: MonitorContext): Monito
     }
     return ev;
   }
-
   // Patrol: suspicion builds while you stay in view, then it gives chase.
   m.suspicion = seen ? Math.min(1, m.suspicion + (bumped ? 1 : dt / SUSPECT_SECONDS)) : Math.max(0, m.suspicion - dt);
   if (m.suspicion >= 1) {
@@ -356,6 +427,7 @@ export function updateMonitor(m: Monitor, dt: number, c: MonitorContext): Monito
     if (m.path.length === 0) return ev;
   }
   followPath(m, PATROL_SPEED, dt);
+  m.speed = PATROL_SPEED;
   return ev;
 }
 
