@@ -1,7 +1,7 @@
 // intro.test.ts — pure timeline, skip-key and caption helpers for the intro cutscene.
 import { describe, it, expect } from "vitest";
 import levelJson from "./levels/escape-the-exam.json";
-import { INTRO_TOTAL_MS, SCENE_MS, introCaptions, isSkipKey, sceneAt } from "./intro.js";
+import { INTRO_TOTAL_MS, SCENE_MS, introCaptions, isContinueKey, isSkipKey, sceneAt, titleCardCaption } from "./intro.js";
 
 describe("sceneAt", () => {
   it("starts in scene 0 and walks through all five scenes", () => {
@@ -40,5 +40,17 @@ describe("introCaptions", () => {
   });
   it("falls back when lines are missing", () => {
     expect(introCaptions([])[3]).toMatch(/nobody leaves/i);
+  });
+});
+describe("title card", () => {
+  it("captions the goal from the level, with a fallback", () => {
+    expect(titleCardCaption(levelJson.introLines)).toBe("Find the gate key. Pass every paper to get out.");
+    expect(titleCardCaption([])).toBe("Find the gate key. Pass every paper to get out.");
+  });
+  it("continues on Enter or Space, never on key-repeat", () => {
+    expect(isContinueKey({ key: "Enter" })).toBe(true);
+    expect(isContinueKey({ key: " " })).toBe(true);
+    expect(isContinueKey({ key: "Enter", repeat: true })).toBe(false);
+    expect(isContinueKey({ key: "a" })).toBe(false);
   });
 });

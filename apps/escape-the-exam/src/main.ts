@@ -81,7 +81,7 @@ import {
   wrongIndexFor,
 } from "./exam.js";
 import { handlePauseKey, PAUSE_OPTIONS } from "./pause.js";
-import { initAudio } from "./audio.js";
+import { initAudio, setDesiredTrack } from "./audio.js";
 import {
   blip,
   correctSting,
@@ -121,7 +121,7 @@ import { createEnding } from "./ending.js";
 import { buildReport } from "./report.js";
 import { createTitle } from "./title.js";
 import { buildLevel, type QuizItem } from "./questionBank.js";
-import { createIntro, isSkipKey } from "./intro.js";
+import { createIntro, isContinueKey, isSkipKey } from "./intro.js";
 
 // --- Canvas setup ---
 const canvas = document.getElementById("game") as HTMLCanvasElement | null;
@@ -145,39 +145,25 @@ function resizeCanvas(): void {
 }
 
 // --- Engine bootstrap (real level, not the demo fixture) ---
-// A question bank chosen on the title screen is kept in sessionStorage for this tab session only.
-const CUSTOM_KEY = "escape-the-exam:custom-level";
-const BATCH_KEY = "escape-the-exam:custom-batches";
-const AUTOSTART_KEY = "escape-the-exam:autostart";
-function loadSessionLevel(): ReturnType<typeof loadLevel> | null {
-  try {
-    const raw = sessionStorage.getItem(CUSTOM_KEY);
-    return raw ? loadLevel(raw) : null;
-  } catch {
-    try {
-      sessionStorage.removeItem(CUSTOM_KEY);
-    } catch {
-      /* ignore */
-    }
-    return null;
-  }
-}
-const customLevel = loadSessionLevel();
-const usingCustom = customLevel !== null;
+// A question bank chosen on the title screen replaces the level in place (no page reload, so the
+// click that starts the game stays a user gesture for audio).
+let usingCustom = false;
 /** Door id -> all its questions (custom banks only). The engine holds just the first one per door. */
-const batches: Record<string, QuizItem[]> | null = (() => {
-  if (!usingCustom) return null;
-  try {
-    const raw = sessionStorage.getItem(BATCH_KEY);
-    return raw ? (JSON.parse(raw) as Record<string, QuizItem[]>) : null;
-  } catch {
-    return null;
-  }
-})();
-/** The quiz sequence in progress at a door (null for single-question doors and the demo level). */
+let batches: Record<string, QuizItem[]> | null = null;/** The quiz sequence in progress at a door (null for single-question doors and the demo level). */
 let run: { objectId: string; index: number } | null = null;
-const level = customLevel ?? loadLevel(JSON.stringify(levelJson));
-const engine = createEngineWorld(level);
+let level = loadLevel(JSON.stringify(levelJson));
+let engine = createEngineWorld(level);
+/** Swap the level and engine (question bank or demo). The shared audio manager is untouched. */
+function useLevel(next: ReturnType<typeof loadLevel>, nextBatches: Record<string, QuizItem[]> | null): void {
+  level = next;
+  batches = nextBatches;
+  usingCustom = nextBatches !== null;
+  run = null;
+  roomIds = level.rooms.map((r) => r.id);
+  engine = createEngineWorld(level);
+  engine.on(onEngineEvent);
+  engine.start();
+}
 
 // --- App UI state (overlays; never part of GameState) ---
 let ui: AppUi = createUi();
@@ -461,6 +447,13 @@ function setMarks(m: number): void {
 
 // --- Title flow and save/resume ---
 let mode: "title" | "intro" | "playing" | "ending" = "title";
+/** Change the scene and tell the shared music manager which track that scene wants. */
+function setMode(m: typeof mode): void {
+  mode = m;
+  document.body.classList.toggle("in-intro", m === "intro");
+  setDesiredTrack(m === "playing" ? "ingame" : m === "intro" ? "intro" : "menu");
+}
+setDesiredTrack("menu");
 const store = (): Storage | null => {
   try {
     return window.localStorage;
@@ -468,7 +461,7 @@ const store = (): Storage | null => {
     return null;
   }
 };
-const roomIds = level.rooms.map((r) => r.id);
+let roomIds = level.rooms.map((r) => r.id);
 
 /** Save the engine state (room, flags, unlocked doors, inventory) plus marks. */
 function saveGame(): void {
@@ -485,16 +478,20 @@ const intro = createIntro(
   {
     onDone: () => {
       restartGame();
-      mode = "playing";
+      setMode("playing");
       gameFadeStart = performance.now();
       announce("Escape the Exam. Find the gate key.");
+    },
+    onTitleCard: () => {
+      setDesiredTrack("ingame"); // the title card already plays the in-game music
+      announce("Escape the Exam. Find the gate key. Pass every paper to get out. Press Enter to continue.");
     },
   },
   prefersReducedMotion
 );
 function startNewGame(): void {
   if (!usingCustom) clearSave(store());
-  mode = "intro";
+  setMode("intro");
   introStartedAt = performance.now();
   intro.start(introStartedAt);
   announce("Intro cutscene. Press Space or Escape to skip.");
@@ -529,7 +526,7 @@ function resumeGame(): void {
   beginArrival(titleFor(currentRoomId), hudText, true);
   syncDom();
   redraw();
-  mode = "playing";
+  setMode("playing");
 }
 
 const title = createTitle({
@@ -539,45 +536,22 @@ const title = createTitle({
   onUseBank: (questions) => {
     try {
       const built = buildLevel(levelJson, questions);
-      sessionStorage.setItem(CUSTOM_KEY, JSON.stringify(built.level));
-      sessionStorage.setItem(BATCH_KEY, JSON.stringify(built.batches));
-      sessionStorage.setItem(AUTOSTART_KEY, "1");
+      useLevel(loadLevel(JSON.stringify(built.level)), built.batches);
+      return true;
     } catch {
-      return;
+      return false;
     }
-    location.reload();
   },
   onUseDemo: () => {
-    if (!usingCustom) {
-      title.play();
-      return;
-    }
-    try {
-      sessionStorage.removeItem(CUSTOM_KEY);
-      sessionStorage.removeItem(BATCH_KEY);
-      sessionStorage.setItem(AUTOSTART_KEY, "1");
-    } catch {
-      return;
-    }
-    location.reload();
+    if (usingCustom) useLevel(loadLevel(JSON.stringify(levelJson)), null);
   },
-});
-try {
-  if (sessionStorage.getItem(AUTOSTART_KEY)) {
-    sessionStorage.removeItem(AUTOSTART_KEY);
-    title.play();
-  }
-} catch {
-  /* ignore */
-}
-
-function quitToTitle(): void {
+});function quitToTitle(): void {
   quitToTitleFrom();
 }
 function quitToTitleFrom(during?: () => void): void {
   title.showTitle(() => {
     during?.();
-    mode = "title";
+    setMode("title");
     pauseSelected = null;
     heldKeys.clear();
     ui = createUi();
@@ -1117,7 +1091,7 @@ const ending = createEnding({
   onPlayAgain: () => {
     ending.hide();
     restartGame();
-    mode = "playing";
+    setMode("playing");
   },
   onBackToTitle: () => {
     quitToTitleFrom(() => ending.hide());
@@ -1136,7 +1110,7 @@ function startEnding(): void {
   heldKeys.clear();
   ui = createUi();
   syncDom();
-  mode = "ending";
+  setMode("ending");
   ending.show(report);
 }
 winEl.addEventListener("click", () => {
@@ -1145,7 +1119,8 @@ winEl.addEventListener("click", () => {
 
 // --- Engine events → UI + redraw -------------------------------------------
 
-engine.on((ev) => {
+const onEngineEvent = (ev: Parameters<Parameters<typeof engine.on>[0]>[0]): void => {
+  
   switch (ev.type) {
     case "dialog_text": {
       // Ghost speech whispers; notes and terminals rustle. Narration stays silent.
@@ -1311,14 +1286,13 @@ engine.on((ev) => {
       announce("The alcove opens.");
       break;
     }
-
     default:
       break;
   }
-
   syncDom();
   redraw();
-});
+};
+engine.on(onEngineEvent);
 
 // Begin the game after the bus subscription so intro lines are received.
 engine.start();
@@ -1332,7 +1306,15 @@ beginArrival(titleFor(currentRoomId), hudText, true);
 window.addEventListener("keydown", (e: KeyboardEvent) => {
   if (mode !== "intro") return;
   e.preventDefault();
+  if (intro.holding) {
+    if (isContinueKey(e) || e.key === "Escape") intro.continue();
+    return;
+  }
   if (isSkipKey(e) && performance.now() - introStartedAt > 250) intro.skip();
+});
+// A click or tap on the title card continues too.
+window.addEventListener("pointerdown", () => {
+  if (mode === "intro" && intro.holding) intro.continue();
 });
 // Held movement keys (WASD / arrows) are read by the game loop each frame.
 const MOVE_KEY_NAMES = new Set(["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"]);
@@ -1507,7 +1489,7 @@ window.addEventListener("keydown", (e: KeyboardEvent) => {
   }
 });
 
-initAudio(announce, () => ({ mode: mode === "ending" ? "title" : mode, chased: monitor?.state === "chase" }));
+initAudio(announce, () => monitor?.state === "chase");
 // --- Initial draw + resize ---
 window.addEventListener("resize", resizeCanvas);
 resizeCanvas();

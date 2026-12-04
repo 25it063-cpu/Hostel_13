@@ -27,6 +27,15 @@ export function sceneAt(elapsedMs: number): SceneAt {
   return { index: SCENE_MS.length - 1, localMs: 0, done: true };
 }
 
+/** Enter (or Space) continues from the title card, never on key-repeat. */
+export function isContinueKey(e: { key: string; repeat?: boolean }): boolean {
+  return !e.repeat && (e.key === "Enter" || e.key === " ");
+}
+/** Title-card caption: the goal sentence from the level, with a plain fallback. Pure. */
+export function titleCardCaption(introLines: readonly string[]): string {
+  const goal = sentences(introLines[2] ?? "").find((s) => /gate key/i.test(s)) ?? "Find the gate key.";
+  return `${goal} Pass every paper to get out.`;
+}
 /** Only Space and Escape skip, and never on key-repeat. */
 export function isSkipKey(e: { key: string; repeat?: boolean }): boolean {
   return !e.repeat && (e.key === " " || e.key === "Escape");
@@ -34,7 +43,7 @@ export function isSkipKey(e: { key: string; repeat?: boolean }): boolean {
 
 const sentences = (s: string): string[] => (s.match(/[^.!?]+[.!?]+/g) ?? [s]).map((x) => x.trim());
 /**
- * One caption per scene (the last is empty: the title card speaks for itself).
+ * One caption per scene. The title card (last) gets its own caption from titleCardCaption().
  * Uses the level's introLines where they fit, with plain fallbacks.
  */
 export function introCaptions(introLines: readonly string[]): string[] {
@@ -50,10 +59,35 @@ export function introCaptions(introLines: readonly string[]): string[] {
 }
 
 type Ctx = CanvasRenderingContext2D;
+/** Greedy word wrap to `max` px using the current font. */
+function wrap(g: Ctx, text: string, max: number): string[] {
+  const out: string[] = [];
+  let line = "";
+  for (const word of text.split(" ")) {
+    const next = line ? `${line} ${word}` : word;
+    if (line && g.measureText(next).width > max) {
+      out.push(line);
+      line = word;
+    } else line = next;
+  }
+  if (line) out.push(line);
+  return out;
+}
+function roundRect(g: Ctx, x: number, y: number, w: number, h: number, r: number): void {
+  g.beginPath();
+  g.moveTo(x + r, y);
+  g.arcTo(x + w, y, x + w, y + h, r);
+  g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r);
+  g.arcTo(x, y, x + w, y, r);
+  g.closePath();
+}
 const clamp01 = (x: number): number => Math.min(1, Math.max(0, x));
 
 export interface IntroHooks {
   onDone(): void;
+  /** The title card is showing (fires once per run). */
+  onTitleCard?(): void;
 }
 export interface IntroController {
   start(now: number): void;
@@ -61,6 +95,10 @@ export interface IntroController {
   /** Draw one frame onto `g` (a w×h canvas). */
   frame(g: Ctx, w: number, h: number, now: number): void;
   skip(): void;
+  /** True while the title card waits for Enter. */
+  readonly holding: boolean;
+  /** Leave the title card (Enter / click). */
+  continue(): void;
 }
 
 interface Cue {
@@ -83,6 +121,12 @@ export function createIntro(
   reducedMotion: () => boolean
 ): IntroController {
   const captions = introCaptions(introLines);
+  captions[captions.length - 1] = titleCardCaption(introLines);
+  const LAST = SCENE_MS.length - 1;
+  const HOLD_MS = SCENE_MS[LAST] - 1000; // freeze the title card just before its fade-out
+  let titleShown = false;
+  let holding = false;
+  let leaveAt = 0; // when Enter was pressed (the title card fades out from here)
   let startedAt = 0;
   let active = false;
   let fired = new Set<number>();
@@ -97,11 +141,22 @@ export function createIntro(
 
   function frame(g: Ctx, w: number, h: number, now: number): void {
     if (!active) return;
-    const elapsed = now - startedAt;
+    const total = now - startedAt;
+    const holdStart = INTRO_TOTAL_MS - SCENE_MS[LAST] + HOLD_MS;
+    let elapsed = total;
+    if (leaveAt) elapsed = holdStart + (now - leaveAt); // play the 1 s fade-out, then finish
+    else if (total >= holdStart) {
+      elapsed = holdStart;
+      holding = true;
+    }
     const sc = sceneAt(elapsed);
     if (sc.done) {
       finish();
       return;
+    }
+    if (sc.index === LAST && !titleShown) {
+      titleShown = true;
+      hooks.onTitleCard?.();
     }
     if (sc.index !== lastScene) {
       lastScene = sc.index;
@@ -139,7 +194,7 @@ export function createIntro(
       g.fillStyle = `rgba(0,0,0,${black})`;
       g.fillRect(0, 0, w, h);
     }
-    // caption
+    // caption: wrapped, centred, typed out on a soft box with a shadow
     const text = captions[sc.index];
     if (text) {
       const shown = visibleChars(sc.localMs - CAPTION_DELAY_MS, text.length, CAPTION_CPS);
@@ -147,33 +202,72 @@ export function createIntro(
         if (shouldBlip(text, blipped, shown)) blip(sc.index === 3 ? 0.55 : 1);
         blipped = shown;
       }
-      const fs = Math.max(16, Math.round(h * 0.04));
-      g.font = `${fs}px Georgia, serif`;
-      g.textAlign = "center";
-      g.textBaseline = "alphabetic";
-      const y = h - fs * 2.2;
-      g.fillStyle = "rgba(0,0,0,0.55)";
-      const full = g.measureText(text).width;
-      g.fillRect(w / 2 - full / 2 - fs, y - fs * 1.1, full + fs * 2, fs * 1.8);
-      g.fillStyle = sc.index === 3 ? "#ff9a9a" : "#f4f0e4";
+      const isCard = sc.index === LAST;
+      const fs = Math.max(18, Math.round(h * (isCard ? 0.036 : 0.042)));
+      g.font = `${isCard ? "italic " : ""}${fs}px Georgia, serif`;
+      g.textBaseline = "middle";
       g.textAlign = "left";
-      g.fillText(text.slice(0, shown), w / 2 - full / 2, y);
+      const lines = wrap(g, text, Math.min(w * 0.8, fs * 30));
+      const lh = fs * 1.35;
+      const widest = Math.max(...lines.map((l) => g.measureText(l).width));
+      const boxH = lines.length * lh + fs * 0.9;
+      const boxY = isCard ? h * 0.72 - boxH / 2 : h - fs * 1.6 - boxH;
+      const alpha = clamp01((sc.localMs - CAPTION_DELAY_MS + 200) / 300) * (1 - black);
+      g.save();
+      g.globalAlpha = alpha;
+      g.fillStyle = "rgba(0,0,0,0.6)";
+      roundRect(g, w / 2 - widest / 2 - fs, boxY, widest + fs * 2, boxH, fs * 0.4);
+      g.fill();
+      g.shadowColor = "rgba(0,0,0,0.9)";
+      g.shadowBlur = fs * 0.4;
+      g.fillStyle = sc.index === 3 ? "#ff9a9a" : "#f4f0e4";
+      let left = shown;
+      lines.forEach((line, i) => {
+        const part = line.slice(0, Math.max(0, left));
+        left -= line.length + 1;
+        const lw = g.measureText(line).width;
+        g.fillText(part, w / 2 - lw / 2, boxY + fs * 0.45 + lh * (i + 0.5));
+      });
+      g.restore();
     }
-    // skip hint
-    const hs = Math.max(11, Math.round(h * 0.022));
-    g.font = `${hs}px sans-serif`;
-    g.textAlign = "right";
-    g.fillStyle = "rgba(244,240,228,0.5)";
-    g.fillText("Space / Esc to skip", w - hs, h - hs);
-  }
-
-  return {
+    if (holding && !leaveAt) {
+      // Press Enter to continue (slow pulse; steady with reduced motion)
+      const ps = Math.max(14, Math.round(h * 0.028));
+      g.save();
+      g.font = `${ps}px Georgia, serif`;
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      g.globalAlpha = calm ? 0.85 : 0.45 + 0.4 * (0.5 + 0.5 * Math.sin(now / 450));
+      g.fillStyle = "#f4f0e4";
+      g.shadowColor = "rgba(0,0,0,0.9)";
+      g.shadowBlur = ps * 0.5;
+      g.fillText("Press Enter to continue", w / 2, h - ps * 2.4);
+      g.restore();
+    } else if (sc.index !== LAST) {
+      // skip hint
+      const hs = Math.max(11, Math.round(h * 0.022));
+      g.font = `${hs}px sans-serif`;
+      g.textAlign = "right";
+      g.textBaseline = "alphabetic";
+      g.fillStyle = "rgba(244,240,228,0.5)";
+      g.fillText("Space / Esc to skip", w - hs, h - hs);
+    }
+  }  return {
     start(now) {
       startedAt = now;
       active = true;
       fired = new Set();
       blipped = 0;
       lastScene = -1;
+      titleShown = false;
+      holding = false;
+      leaveAt = 0;
+    },
+    get holding() {
+      return holding;
+    },
+    continue() {
+      if (active && holding && !leaveAt) leaveAt = performance.now();
     },
     get active() {
       return active;

@@ -353,6 +353,8 @@
       #bank-back { position: absolute; left: 16px; top: 16px; min-width: 0; font-size: 1rem; }
       #bank-file { display: none; }      #fade { position: fixed; inset: 0; z-index: 200; background: #000; opacity: 0; pointer-events: none; transition: opacity 350ms ease; }
       #fade.on { opacity: 1; pointer-events: auto; }
+          /* The intro cutscene and title card own the screen: no game dialog or HUD on top. */
+      body.in-intro #dialog, body.in-intro #marks-hud { display: none; }
     </style>
   </head>
   <body>
@@ -458,7 +460,7 @@
         <ul id="bank-errors"></ul>
         <ol id="bank-preview"></ol>
         <div class="row">
-          <button id="bank-play" class="chalk-btn" type="button" disabled>PLAY WITH THIS BANK</button>
+          <button id="bank-play" class="chalk-btn" type="button" disabled>START ESCAPE</button>
           <button id="bank-sample" class="chalk-btn" type="button">Download sample CSV</button>
           <button id="bank-demo" class="chalk-btn" type="button">Play with demo questions</button>
         </div>

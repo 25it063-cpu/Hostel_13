@@ -2,6 +2,7 @@
 // Pure DOM + canvas; knows nothing about the engine. main.ts supplies the hooks.
 import { CREDITS_LINES, creditsOffset } from "./credits.js";
 import { drawTitleScene, renderLogo } from "./titleScene.js";
+import { setDesiredTrack } from "./audio.js";
 import { getSettings, updateSettings } from "./settings.js";
 import { parseQuestionBank, SAMPLE_CSV, MIN_QUESTIONS, MAX_QUESTIONS, usedCount, type BankQuestion } from "./questionBank.js";
 
@@ -9,9 +10,9 @@ export interface TitleHooks {
   hasSave(): boolean;
   onPlay(): void; // start a new game (save already confirmed for deletion)
   onResume(): void;
-  /** Use these questions for this session (main builds the level and starts a new game). */
-  onUseBank(questions: BankQuestion[]): void;
-  /** Go back to the built-in DBMS level. */
+  /** Swap in a level built from these questions (no reload). Returns false if it could not be built. */
+  onUseBank(questions: BankQuestion[]): boolean;
+  /** Switch back to the built-in DBMS level (no reload). */
   onUseDemo(): void;
 }
 
@@ -91,6 +92,7 @@ export function createTitle(hooks: TitleHooks): TitleController {
     bankEl.classList.toggle("hidden", next !== "bank");
     root.classList.toggle("hidden", next === "none");
     root.classList.toggle("over-game", overGame);
+    if (next !== "none" && !overGame) setDesiredTrack("menu"); // title, loader, credits, settings, dev, confirm
     if (next === "title") {
       resumeBtn.disabled = !hooks.hasSave();
       note.textContent = "";
@@ -254,9 +256,13 @@ export function createTitle(hooks: TitleHooks): TitleController {
     "bank-pick": () => bankFile.click(),
     "bank-sample": downloadSample,
     "bank-play": () => {
-      if (bankQuestions.length >= MIN_QUESTIONS) hooks.onUseBank(bankQuestions);
+      // Runs inside the START ESCAPE click, so the music can start from this user gesture.
+      if (bankQuestions.length >= MIN_QUESTIONS && hooks.onUseBank(bankQuestions)) startNewGame();
     },
-    "bank-demo": () => hooks.onUseDemo(),
+    "bank-demo": () => {
+      hooks.onUseDemo();
+      actions["btn-play"](); // starts from this click (asks first if a saved game exists)
+    },
     "btn-credits": () => fade(() => showOnly("credits")),
     "btn-settings": () => fade(() => showOnly("settings")),
     "btn-dev": () => fade(() => showOnly("dev")),

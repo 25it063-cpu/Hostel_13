@@ -22,3 +22,14 @@ describe("music targets", () => {
     expect(stepGain(0.1, 0, 0.25)).toBe(0);
   });
 });
+describe("desired track", () => {
+  it("maps screens to music contexts", async () => {
+    const { contextFor, setDesiredTrack, getDesiredTrack } = await import("./audio.js");
+    expect(contextFor("menu")).toEqual({ mode: "title", chased: false });
+    expect(contextFor("intro")).toEqual({ mode: "intro", chased: false });
+    expect(contextFor("ingame")).toEqual({ mode: "playing", chased: false });
+    expect(contextFor("chase")).toEqual({ mode: "playing", chased: true });
+    setDesiredTrack("ingame");
+    expect(getDesiredTrack()).toBe("ingame");
+  });
+});
