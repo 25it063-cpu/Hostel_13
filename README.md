@@ -6,7 +6,7 @@
 |---|---|
 | **Hostel 13: Checkout Is Not an Option** (live) | https://hostel-13.vercel.app/ |
 | **Escape the Exam** (live) | https://escape-the-exam.vercel.app/ |
-| Demo video | [YOUTUBE_URL] |
+| Demo video | https://youtu.be/2wWE7vRtcpk |
 
 Best played on a desktop browser with a keyboard. Click the page once so sound can start.
 
